@@ -5,12 +5,15 @@
 {{- if and (reflect.IsMap $params.sidebar) (isset $params.sidebar "menu") -}}
   {{- $showMenu = $params.sidebar.menu -}}
 {{- end -}}
+{{- $avatar := printf "avatar/%s" $params.avatar -}}
+{{- if not (fileExists (path.Join "static" $avatar)) -}}
+  {{- $avatar = "images/taichi.png" -}}
+{{- end -}}
 <div class="sidebar-author">
   <img
-    data-src="{{ "avatar/" | relURL }}{{ $params.avatar }}"
-    data-sizes="auto"
+    src="{{ $avatar | relURL }}"
     alt="{{ $params.author }}"
-    class="lazyload"
+    decoding="async"
   />
   <div class="sidebar-author-name">{{ $params.author }}</div>
   <div class="sidebar-description">{{ $params.description }}</div>
@@ -35,25 +38,44 @@
 <div class="sidebar-social" {{ if not (or $showMenu $mobile) }}style="margin-bottom: 20px;"{{ end }}>
   {{- if reflect.IsSlice $params.social -}}
     {{- range $social := $params.social -}}
+      {{- $label := $social.title | default $social.name -}}
+      {{- $isMailto := strings.HasPrefix $social.url "mailto:" -}}
       <div class="icon-{{ $social.name }} sidebar-social-icon">
+        {{- if eq $social.name "terminal" -}}
+          <svg class="sidebar-social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm2.4 4.2L11.2 12l-3.8 3.8-1.3-1.3L8.6 12 6.1 9.5l1.3-1.3Zm5 5.9h5.4v1.8h-5.4v-1.8Z"/></svg>
+        {{- else if eq $social.name "code" -}}
+          <svg class="sidebar-social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>
+        {{- end -}}
         <a
           href="{{ $social.url }}"
           itemprop="url"
+          {{- if not $isMailto }}
           target="_blank"
-          aria-label="{{ $social.name }}"
           rel="noopener nofollow noreferrer me"
+          {{- end }}
+          title="{{ $label }}"
+          aria-label="{{ $label }}"
         ></a>
       </div>
     {{- end -}}
   {{- else -}}
     {{- range $name, $url := $params.social -}}
+      {{- $isMailto := strings.HasPrefix $url "mailto:" -}}
       <div class="icon-{{ $name }} sidebar-social-icon">
+        {{- if eq $name "terminal" -}}
+          <svg class="sidebar-social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm2.4 4.2L11.2 12l-3.8 3.8-1.3-1.3L8.6 12 6.1 9.5l1.3-1.3Zm5 5.9h5.4v1.8h-5.4v-1.8Z"/></svg>
+        {{- else if eq $name "code" -}}
+          <svg class="sidebar-social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>
+        {{- end -}}
         <a
           href="{{ $url }}"
           itemprop="url"
+          {{- if not $isMailto }}
           target="_blank"
-          aria-label="{{ $name }}"
           rel="noopener nofollow noreferrer me"
+          {{- end }}
+          title="{{ $name }}"
+          aria-label="{{ $name }}"
         ></a>
       </div>
     {{- end -}}
@@ -61,7 +83,7 @@
 </div>
 {{- if or $showMenu $mobile -}}
 <div class="sidebar-menu">
-  {{- range $params.menu -}}
+  {{- range (partial "helpers/menu.html" .ctx.Site) -}}
     <div class="sidebar-menu-link-wrap">
       <a
         class="sidebar-menu-link-dummy"

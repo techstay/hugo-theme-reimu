@@ -3,7 +3,7 @@
 {{- $name := index $items "name" -}}
 
 {{- $js := hugo.Data.vendor.js -}}
-{{- $vendor := index $js $name -}}
+{{- $vendor := index $items "item" | default (index $js $name) -}}
 
 {{- $base := dict
 	"raw" $vendor
@@ -12,7 +12,7 @@
 -}}
 {{- $extra := dict -}}
 {{- range $key, $value := $items -}}
-	{{- if ne $key "name" -}}
+	{{- if and (ne $key "name") (ne $key "item") -}}
 		{{- $extra = merge $extra (dict $key $value) -}}
 	{{- end -}}
 {{- end -}}

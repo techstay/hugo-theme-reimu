@@ -1,5 +1,4 @@
-{{- define "main" -}}
-  {{- $ctx := . -}}
+{{- define "paginate" -}}
   {{- $sort_config := .Site.Params.sort_order.home -}}
   {{- $posts := where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
   {{- if eq $sort_config "weight" -}}
@@ -21,44 +20,69 @@
   {{- else -}}
     {{- $paginator = .Paginate $posts -}}
   {{- end -}}
+{{- end -}}
+{{- define "main" -}}
+{{- partialCached "search-manifest.html" . .Site.BaseURL -}}
+  {{- $ctx := . -}}
+  {{- $paginator := .Paginator -}}
   {{- if and (eq 1 $paginator.PageNumber) ($ctx.Site.Params.home_categories.enable) -}}
-    <div class="post-categories-wrapper" data-aos="{{ $ctx.Site.Params.animation.options.home.post }}">
-      {{- range $k, $v := $ctx.Site.Params.home_categories.content -}}
-        {{- if $v.categories -}}
-          <div class="post-categories-wrap">
-            <a class="post-link" href="{{ (printf "%s%s" "categories/" (urlize $v.categories)) | relLangURL }}" aria-label="{{ $v.categories }}" title="{{ $v.categories }}"></a>
-            <div class="post-categories-cover">
-              {{- if $v.cover -}}
-                <img
-                  data-src="{{ $v.cover | relURL }}"
-                  data-sizes="auto"
-                  alt="{{ $v.categories }}"
-                  class="lazyload"
-                />
-              {{- else -}}
-                {{- $cover := partial "helpers/randomCover.html" $ctx -}}
-                {{- if $cover -}}
-                  <img
-                    data-src="{{ $cover | relURL }}"
-                    data-sizes="auto"
-                    alt="{{ $v.categories }}"
-                    class="lazyload"
-                  />
-                {{- else -}}
-                  <img
-                    data-src="{{ $ctx.Site.Params.banner | relURL }}"
-                    data-sizes="auto"
-                    alt="{{ $v.categories }}"
-                    class="lazyload"
-                  />
-                {{- end -}}
+    {{- $carouselStyle := $ctx.Site.Params.home_categories.carousel_style | default "coverflow" -}}
+    <div
+      class="home-categories-carousel is-{{ $carouselStyle }}"
+      data-carousel-style="{{ $carouselStyle }}"
+      data-aos="{{ $ctx.Site.Params.animation.options.home.post }}"
+      aria-label="{{ i18n "category" }}"
+    >
+      <button
+        type="button"
+        class="home-categories-arrow prev"
+        aria-label="{{ i18n "carousel.prev" }}"
+      >&#8249;</button>
+      <div class="post-categories-wrapper home-categories-track">
+        <div class="home-categories-pivot">
+          <div class="home-categories-ring">
+            {{- range $k, $v := $ctx.Site.Params.home_categories.content -}}
+              {{- $catRaw := $v.categories -}}
+              {{- if reflect.IsSlice $catRaw -}}
+                {{- $catRaw = cond (gt (len $catRaw) 0) (index $catRaw (sub (len $catRaw) 1)) "" -}}
               {{- end -}}
-              <h2>{{ $v.categories }}</h2>
-              <h3>{{ i18n "home_categories.count" (len (index $ctx.Site.Taxonomies.categories (lower $v.categories))) }}</h3>
-            </div>
+              {{- if $catRaw -}}
+                {{- $catName := printf "%v" $catRaw -}}
+                {{- $termPage := $ctx.Site.GetPage (printf "categories/%s" (urlize $catName)) -}}
+                {{- $categoryTitle := $catName -}}
+                {{- $categoryUrl := (printf "%s%s" "categories/" (urlize $catName)) | relLangURL -}}
+                {{- if $termPage -}}
+                  {{- $categoryTitle = $termPage.LinkTitle -}}
+                  {{- $categoryUrl = $termPage.RelPermalink -}}
+                {{- end -}}
+                {{- $catPages := index $ctx.Site.Taxonomies.categories (lower $catName) | default (slice) -}}
+                <div class="post-categories-wrap">
+                  <a class="post-link" href="{{ $categoryUrl }}" aria-label="{{ $categoryTitle }}" title="{{ $categoryTitle }}"></a>
+                  <div class="post-categories-cover">
+                    {{- $catCoverRaw := $v.cover | default (partial "helpers/randomCover.html" $ctx) | default $ctx.Site.Params.banner -}}
+                    {{- $catCoverThumb := partial "helpers/thumbUrl.html" (dict "url" $catCoverRaw "width" 720) -}}
+                    <img
+                      {{ if $ctx.Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }}
+                      src="{{ $catCoverThumb | relURL }}"
+                      alt="{{ $categoryTitle }}"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <h2>{{ $categoryTitle }}</h2>
+                    <h3>{{ i18n "home_categories.count" (len $catPages) }}</h3>
+                  </div>
+                </div>
+              {{- end -}}
+            {{- end -}}
           </div>
-        {{- end -}}
-      {{- end -}}
+        </div>
+      </div>
+      <button
+        type="button"
+        class="home-categories-arrow next"
+        aria-label="{{ i18n "carousel.next" }}"
+      >&#8250;</button>
+      <div class="home-categories-dots" role="tablist" aria-label="{{ i18n "carousel.pages" }}"></div>
     </div>
   {{- end -}}
   {{- range $k, $v := $paginator.Pages -}}

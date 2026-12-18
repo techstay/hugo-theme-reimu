@@ -47,7 +47,11 @@
 .alert-blockquote {
   margin: 28px 0;
   border-radius: $post-radius;
-  transition: 0.3s;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s,
+    color 0.3s,
+    border-color 0.3s;
   display: flow-root;
   padding: 0 12px;
 

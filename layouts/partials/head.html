@@ -1,8 +1,26 @@
 <meta charset="utf-8" />
+{{ partial "adsense.html" . }}
 <meta
   name="viewport"
   content="width=device-width, initial-scale=1, shrink-to-fit=no"
 />
+<script>
+  (function () {
+    var mode =
+      localStorage.getItem("dark_mode") ||
+      document.documentElement.getAttribute("data-theme-mode") ||
+      "auto";
+    var isDark =
+      mode === "true" ||
+      (mode === "auto" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+  })();
+</script>
 {{- partial "head/init.html" . -}}
 {{- $title := .Title -}}
 {{- if .IsHome -}}
@@ -26,10 +44,26 @@
 {{- else -}}
   {{- $title = printf "%s | %s" .Title .Site.Params.author -}}
 {{- end -}}
+{{- $canonical := .Permalink -}}
+{{- if or .IsHome (eq .Kind "term") .IsSection -}}
+  {{- if gt .Paginator.PageNumber 1 -}}
+    {{- $canonical = .Paginator.URL | absURL -}}
+    {{- $title = printf "%s | %d" $title .Paginator.PageNumber -}}
+  {{- end -}}
+{{- end -}}
 <title>
   {{ $title | safeHTML }}
 </title>
-<meta name="description" content="{{ .Params.description | default .Site.Params.description | safeHTML }}"/>
+{{- /* Fall back to a clean auto summary on regular pages that have no hand-written description. */ -}}
+{{- $description := .Site.Params.description -}}
+{{- if .Description -}}
+  {{- $description = .Description -}}
+{{- else if .IsPage -}}
+  {{- with partial "post/clean-summary.html" (dict "page" . "size" 80) -}}
+    {{- $description = . -}}
+  {{- end -}}
+{{- end -}}
+<meta name="description" content="{{ $description }}"/>
 {{- $keywords := default .Site.Params.keywords .Params.keywords -}}
 {{- with $keywords }}
   {{- if reflect.IsSlice . }}
@@ -38,9 +72,14 @@
     <meta name="keywords" content="{{ . }}" />
   {{- end }}
 {{- end }}
+{{- with .Site.Params.verification -}}
+  {{- with .google }}<meta name="google-site-verification" content="{{ . }}" />{{ end -}}
+  {{- with .bing }}<meta name="msvalidate.01" content="{{ . }}" />{{ end -}}
+  {{- with .baidu }}<meta name="baidu-site-verification" content="{{ . }}" />{{ end -}}
+{{- end -}}
 {{- $site := .Site -}}
-{{- partialCached "head/analytics.html" . -}}
-{{- partialCached "head/config.html" . -}}
+{{- if partial "production.html" . }}{{ partialCached "head/analytics.html" . .Site.Language.Lang }}{{ end -}}
+{{- partialCached "head/config.html" . .Site.Language.Lang -}}
 
 {{- if .Site.Params.custom_font.enable -}}
   {{- partialCached "helpers/vendorFont.html" . -}}
@@ -56,7 +95,7 @@
 {{- if .Site.Params.icon_font -}}
   <link
     rel="preload"
-    href="//at.alicdn.com/t/c/font_{{ .Site.Params.icon_font }}.woff2"
+    href="https://at.alicdn.com/t/c/font_{{ .Site.Params.icon_font }}.woff2"
     as="font"
     type="font/woff2"
     crossorigin="anonymous"
@@ -73,36 +112,45 @@
 {{- if .Site.Params.preloader.enable -}}
   {{- partial "helpers/scss.html" (dict "source" "css/loader.scss" "temp" "loader.scss" "target" "css/loader.css" "ctx" .) -}}
 {{- end -}}
+<link rel="canonical" href="{{ $canonical }}" />
+{{- $ogImage := "" -}}
+{{- if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
+  {{- $ogImage = .Params.cover | absURL -}}
+{{- else if and .Params.banner (not (strings.HasPrefix .Params.banner "rgb")) -}}
+  {{- $ogImage = .Params.banner | absURL -}}
+{{- else -}}
+  {{- $ogImage = .Site.Params.banner | absURL -}}
+{{- end -}}
 <!-- open-graph -->
 {{- if .Site.Params.open_graph.enable -}}
   {{- $openGraphOptions := .Site.Params.open_graph.options -}}
-  {{- $ogImage := "" -}}
-  {{- if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
-    {{- $ogImage = .Params.cover | absURL -}}
-  {{- else if and .Params.banner (not (strings.HasPrefix .Params.banner "rgb")) -}}
-    {{- $ogImage = .Params.banner | absURL -}}
-  {{- else -}}
-    {{- $ogImage = .Site.Params.banner | absURL -}}
-  {{- end -}}
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="{{ $title | safeHTML }}" />
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
+  <meta property="og:title" content="{{ $title }}" />
   <meta
     property="og:description"
-    content="{{ .Params.description | default .Site.Params.description | safeHTML }}"
+    content="{{ $description }}"
   />
-  <meta property="og:url" content="{{ .Permalink }}" />
+  <meta property="og:url" content="{{ $canonical }}" />
   <meta
     property="og:site_name"
-    content="{{ .Site.Params.title | default .Site.Title | safeHTML }}"
+    content="{{ .Site.Params.title | default .Site.Title }}"
   />
   <meta property="og:image" content="{{ $ogImage }}" />
-  <meta property="article:author" content="{{ .Site.Params.author | safeHTML }}" />
+  {{- if .IsPage }}
+  <meta property="article:author" content="{{ .Params.author | default .Site.Params.author }}" />
+  {{- if not .Date.IsZero }}
   <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}" />
+  {{- end }}
+  {{- if not .Lastmod.IsZero }}
   <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}" />
+  {{- end }}
   {{- if .Params.tags -}}
-    <meta property="article:tag" content="{{ delimit .Params.tags ", " }}" />
+    {{- range .Params.tags }}
+    <meta property="article:tag" content="{{ . }}" />
+    {{- end -}}
   {{- end -}}
-  <meta name="twitter:card" content="{{ $openGraphOptions.twitter_card | default "summary" }}" />
+  {{- end }}
+  <meta name="twitter:card" content="{{ $openGraphOptions.twitter_card | default (cond (ne $ogImage "") "summary_large_image" "summary") }}" />
   {{- if $openGraphOptions.twitter_image -}}
     <meta name="twitter:image" content="{{ $openGraphOptions.twitter_image | absURL }}" />
   {{- else -}}
@@ -120,38 +168,73 @@
   {{- if $openGraphOptions.fb_admins -}}
     <meta property="fb:admin_id" content="{{ $openGraphOptions.fb_admins }}" />
   {{- end -}}
-  {{- if $openGraphOptions.google_plus -}}
-    <meta property="g+:profile_link" content="{{ $openGraphOptions.google_plus }}" />
+{{- end -}}
+{{- if and .IsPage (in .Site.Params.mainSections .Type) -}}
+  {{- $jsonLd := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "description" $description
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "author" (dict "@type" "Person" "name" (.Params.author | default .Site.Params.author))
+    "publisher" (dict "@type" "Organization" "name" (.Site.Params.title | default .Site.Title))
+  -}}
+  {{- if $ogImage -}}
+    {{- $jsonLd = merge $jsonLd (dict "image" $ogImage) -}}
   {{- end -}}
+  {{- if not .Date.IsZero -}}
+    {{- $jsonLd = merge $jsonLd (dict "datePublished" (.Date.Format "2006-01-02T15:04:05-07:00")) -}}
+  {{- end -}}
+  {{- if not .Lastmod.IsZero -}}
+    {{- $jsonLd = merge $jsonLd (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $jsonLd | jsonify | safeJS }}</script>
 {{- end -}}
 <!-- rss -->
-{{- with .OutputFormats.Get "rss" -}}
+{{- with partial "helpers/feed.html" . -}}
   {{- printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML -}}
 {{- end -}}
-<!-- favicon use default -->
-<link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}">
+<!-- favicon -->
+{{- $favicon := .Site.Params.favicon | default "favicon.ico" -}}
+<link rel="icon" href="{{ $favicon | relURL }}" />
+{{- with .Site.Params.apple_touch_icon -}}
+<link rel="apple-touch-icon" href="{{ . | relURL }}" />
+{{- end -}}
 {{- partial "helpers/scss.html" (dict "source" "css/main.scss" "temp" "main.scss" "target" "css/main.css" "ctx" .) -}}
-<!-- photo-swipe -->
-{{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
-<!-- katex -->
-{{- partial "helpers/cdnCss.html" (dict "name" "katex" "ctx" . "async" true) -}}
-<!-- waline -->
-{{- if and .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
-  {{- partial "helpers/cdnCss.html" (dict "name" "waline" "ctx" .) -}}
+<!-- photo-swipe (article/page) -->
+{{- $lightboxEnabled := true -}}
+{{- if and (reflect.IsMap .Site.Params.lightbox) (isset .Site.Params.lightbox "enable") -}}
+  {{- $lightboxEnabled = .Site.Params.lightbox.enable -}}
 {{- end -}}
-<!-- gitalk -->
-{{- if and .Site.Params.gitalk.enable .Site.Params.gitalk.clientID .Site.Params.gitalk.clientSecret -}}
-  {{- partial "helpers/cdnCss.html" (dict "name" "gitalk" "ctx" .) -}}
+{{- if and .IsPage $lightboxEnabled -}}
+  {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
 {{- end -}}
-<!-- pace -->
-{{- if .Site.Params.pace.enable -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "pace" "ctx" .) -}}
+<!-- katex (math pages) -->
+{{- if .Params.math -}}
+  {{- partial "helpers/cdnCss.html" (dict "name" "katex" "ctx" . "async" true) -}}
 {{- end -}}
-<!-- aos -->
+<!-- waline (pages with comments enabled) -->
+{{- if and (and .IsPage (ne .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
+  {{- partial "helpers/cdnCss.html" (dict "name" "waline" "ctx" . "async" true) -}}
+{{- end -}}
+<!-- motion -->
 {{- if .Site.Params.animation.enable -}}
-  {{- partial "helpers/cdnCss.html" (dict "name" "aos" "ctx" .) -}}
+  <script>
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-ready");
+    }
+  </script>
 {{- end -}}
 
-{{- if .Site.Params.player.aplayer.enable -}}
-  {{- partial "helpers/cdnCss.html" (dict "name" "aplayer" "ctx" .) -}}
-{{- end -}}
+{{- if .Site.Params.navigation.transitions }}
+<style>
+@view-transition { navigation: auto; types: page; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(page)::view-transition-new(root) {
+    animation: reimu-page-enter 160ms ease-out both;
+  }
+  @keyframes reimu-page-enter { from { opacity: 0 } }
+}
+</style>
+{{- end }}

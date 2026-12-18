@@ -83,3 +83,43 @@ heat_map_card:
   no_articles: No articles
   words: word(s)
   total_articles: "$1 article(s), $2 word(s)"
+
+dark_mode:
+  dark: Dark mode (click to follow system)
+  light: Light mode (click for dark mode)
+  auto: System theme (click for light mode)
+
+carousel:
+  prev: Previous categories
+  next: Next categories
+  pages: Category pages
+  item: Category
+
+diagram:
+  zoom_in: Zoom in
+  zoom_out: Zoom out
+  reset: Reset zoom
+
+code:
+  copy: Copy code
+  expand: Toggle code block
+
+media:
+  douban_movie: Douban Movie
+  douban_book: Douban Book
+  douban_music: Douban Music
+  douban_ratings: ratings
+  bgm_book: Bangumi Book
+  bgm_anime: Bangumi Anime
+  bgm_music: Bangumi Music
+  bgm_game: Bangumi Game
+  bgm_real: Bangumi Live-Action
+  bgm_ratings: ratings
+  tmdb_movie: TMDB Movie
+  tmdb_tv: TMDB TV
+  tmdb_ratings: votes
+  steam_reviews: reviews
+  gamescore_user: User Score
+  music_play_pause: Play or pause
+  music_progress: Playback progress
+  music_external: Open in Apple Music

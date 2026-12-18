@@ -44,6 +44,9 @@
 }
 
 .popup-btn-close {
+  background: none;
+  border: 0;
+  cursor: pointer;
   color: var(--red-1);
   font: 20px bold;
   padding-left: 8px;

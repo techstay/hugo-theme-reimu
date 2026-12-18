@@ -1,12 +1,5 @@
-{{- define "main" -}}
-  {{- $type := .Type -}}
-
-  {{- $sort_config := "date-reverse" -}}
-  {{- if eq $type "categories" -}}
-    {{- $sort_config = .Site.Params.sort_order.taxonomy.category -}}
-  {{- else if eq $type "tags" -}}
-    {{- $sort_config = .Site.Params.sort_order.taxonomy.tag -}}
-  {{- end -}}
+{{- define "paginate" -}}
+  {{- $sort_config := index .Site.Params.sort_order.taxonomy (singularize .Type) | default "date-reverse" -}}
 
   {{- $pages := .Pages -}}
   {{- if eq $sort_config "weight" -}}
@@ -30,6 +23,10 @@
     {{- $paginator = .Paginate $pages -}}
   {{- end -}}
 
+{{- end -}}
+{{- define "main" -}}
+  {{- $sort_config := index .Site.Params.sort_order.taxonomy (singularize .Type) | default "date-reverse" -}}
+  {{- $paginator := .Paginator -}}
   {{- $sortedPages := $paginator.Pages.GroupByDate .Site.Params.yearFormat "desc" -}}
   {{- if eq $sort_config "weight" -}}
     {{- $sortedPages = $paginator.Pages.ByWeight -}}

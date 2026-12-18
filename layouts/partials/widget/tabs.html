@@ -1,0 +1,141 @@
+{{- $tabs := slice -}}
+{{- range .Site.Params.widgets -}}
+  {{- $name := . -}}
+  {{- if and (eq $name "tagcloud") (gt (len $.Site.Taxonomies.tags) 0) -}}
+    {{- $tabs = $tabs | append (dict "id" "tagcloud" "label" (i18n "tagcloud")) -}}
+  {{- else if and (eq $name "category") (gt (len $.Site.Taxonomies.categories) 0) -}}
+    {{- $tabs = $tabs | append (dict "id" "category" "label" (i18n "categories")) -}}
+  {{- else if and (eq $name "tag") (gt (len $.Site.Taxonomies.tags) 0) -}}
+    {{- $tabs = $tabs | append (dict "id" "tag" "label" (i18n "tags")) -}}
+  {{- else if and (eq $name "recent_posts") (gt (len (where $.Site.RegularPages "Section" "in" $.Site.Params.mainSections)) 0) -}}
+    {{- $tabs = $tabs | append (dict "id" "recent_posts" "label" (i18n "recent_posts")) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if gt (len $tabs) 0 -}}
+<div class="widget-wrapper">
+  <div
+    class="widget-wrap widget-tabs-card"
+    data-aos="{{ .Site.Params.animation.options.home.widget }}"
+  >
+    <div class="widget-tabs-header" role="tablist" aria-label="Sidebar Widgets">
+      <div class="widget-tabs-indicator" aria-hidden="true"></div>
+      {{- range $idx, $tab := $tabs -}}
+        <button
+          type="button"
+          class="widget-tab-btn{{ if eq $idx 0 }} is-active{{ end }}"
+          role="tab"
+          aria-selected="{{ if eq $idx 0 }}true{{ else }}false{{ end }}"
+          data-widget-tab="{{ $tab.id }}"
+        >
+          {{ $tab.label }}
+        </button>
+      {{- end -}}
+    </div>
+
+    <div class="widget-tabs-body">
+      {{- range $idx, $tab := $tabs -}}
+        <div
+          class="widget-tab-panel{{ if eq $idx 0 }} is-active{{ end }}"
+          role="tabpanel"
+          data-widget-panel="{{ $tab.id }}"
+          {{ if ne $idx 0 }}hidden{{ end }}
+        >
+          {{- if eq $tab.id "tagcloud" -}}
+            {{- $limit := $.Site.Params.tagcloud_limits | default 20 -}}
+            {{- $allTags := $.Site.Taxonomies.tags.ByCount -}}
+            <div class="widget widget-tagcloud-chips">
+              {{- range $tIdx, $tag := $allTags -}}
+                {{- if lt $tIdx $limit -}}
+                  <a
+                    class="widget-tag-chip"
+                    href="{{ $tag.Page.RelPermalink }}"
+                    aria-label="{{ i18n "tag" }}: {{ $tag.Page.Title }}"
+                    title="{{ $tag.Page.Title }} ({{ $tag.Count }})"
+                  >
+                    <span class="widget-tag-name">{{ $tag.Page.Title }}</span>
+                    <span class="widget-tag-count">{{ $tag.Count }}</span>
+                  </a>
+                {{- end -}}
+              {{- end -}}
+            </div>
+            {{- if gt (len $allTags) $limit -}}
+              <div class="widget-tab-footer">
+                <a class="widget-tab-more" href="{{ "tags/" | relLangURL }}">{{ i18n "more" }} ({{ len $allTags }}) &rarr;</a>
+              </div>
+            {{- end -}}
+
+          {{- else if eq $tab.id "category" -}}
+            {{- $limit := $.Site.Params.category_limits | default 10 -}}
+            {{- $allCats := $.Site.Taxonomies.categories.ByCount -}}
+            <div class="widget">
+              <ul class="category-list widget-compact-list">
+                {{- range $cIdx, $cat := $allCats -}}
+                  {{- if lt $cIdx $limit -}}
+                    <li class="category-list-item">
+                      <a
+                        class="category-list-link"
+                        href="{{ $cat.Page.RelPermalink }}"
+                        title="{{ $cat.Page.Title }}"
+                      >
+                        <span class="widget-item-text">{{ $cat.Page.Title }}</span>
+                        <span class="widget-item-badge">{{ $cat.Count }}</span>
+                      </a>
+                    </li>
+                  {{- end -}}
+                {{- end -}}
+              </ul>
+            </div>
+            {{- if gt (len $allCats) $limit -}}
+              <div class="widget-tab-footer">
+                <a class="widget-tab-more" href="{{ "categories/" | relLangURL }}">{{ i18n "more" }} ({{ len $allCats }}) &rarr;</a>
+              </div>
+            {{- end -}}
+
+          {{- else if eq $tab.id "tag" -}}
+            {{- $limit := $.Site.Params.tag_limits | default 10 -}}
+            {{- $allTags := $.Site.Taxonomies.tags.ByCount -}}
+            <div class="widget">
+              <ul class="tag-list widget-compact-list" itemprop="keywords">
+                {{- range $tIdx, $tag := $allTags -}}
+                  {{- if lt $tIdx $limit -}}
+                    <li class="tag-item">
+                      <a
+                        class="tag-link"
+                        href="{{ $tag.Page.RelPermalink }}"
+                        aria-label="{{ i18n "tag" }}: {{ $tag.Page.Title }}"
+                        title="{{ $tag.Page.Title }}"
+                      >
+                        <span class="widget-item-text">{{ $tag.Page.Title }}</span>
+                        <span class="widget-item-badge">{{ $tag.Count }}</span>
+                      </a>
+                    </li>
+                  {{- end -}}
+                {{- end -}}
+              </ul>
+            </div>
+            {{- if gt (len $allTags) $limit -}}
+              <div class="widget-tab-footer">
+                <a class="widget-tab-more" href="{{ "tags/" | relLangURL }}">{{ i18n "more" }} ({{ len $allTags }}) &rarr;</a>
+              </div>
+            {{- end -}}
+
+          {{- else if eq $tab.id "recent_posts" -}}
+            {{- $limit := $.Site.Params.recent_posts_limits | default 5 -}}
+            {{- $recentPosts := (where $.Site.RegularPages "Section" "in" $.Site.Params.mainSections) | first $limit -}}
+            <div class="widget">
+              <ul class="widget-recent-list">
+                {{- range $recentPosts -}}
+                  <li>
+                    <a href="{{ .Permalink | relURL }}" title="{{ .Title }}">{{ .Title }}</a>
+                  </li>
+                {{- end -}}
+              </ul>
+            </div>
+          {{- end -}}
+        </div>
+      {{- end -}}
+    </div>
+  </div>
+</div>
+{{- end -}}

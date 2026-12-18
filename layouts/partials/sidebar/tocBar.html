@@ -1,4 +1,4 @@
 <h3 class="toc-title">{{ i18n "toc" }}</h3>
 <div class="sidebar-toc-wrapper toc-div-class">
-  {{ .TableOfContents }}
+  {{ replace .page.TableOfContents `id="TableOfContents"` (printf `id="%s"` .id) 1 | safeHTML }}
 </div>

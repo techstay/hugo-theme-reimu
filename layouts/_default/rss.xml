@@ -4,11 +4,27 @@
 {{- $showFullContent := .Site.Params.rss.showFullContent | default false }}
 {{- $showCopyright := .Site.Params.rss.showCopyright | default false }}
 {{- $currentLanguage := .Language.Lang | default "en" }}
-{{- $copyright := i18n "article_copyright.license_content" (.Site.Params.article_copyright.content.license_type | upper) -}}
+{{- $copyright := "" -}}
+{{- with .Site.Params.rss.copyright -}}
+  {{- $copyright = . -}}
+{{- else -}}
+  {{- if .Site.Params.article_copyright.enable -}}
+    {{- $licenseType := .Site.Params.article_copyright.content.license_type | default "by-nc-sa" -}}
+    {{- $copyright = i18n "article_copyright.license_content" ($licenseType | upper) -}}
+  {{- else -}}
+    {{- $since := .Site.Params.footer.since -}}
+    {{- $year := now.Format (.Site.Params.yearFormat | default "2006") -}}
+    {{- $years := cond (and $since (ne (string $since) $year)) (printf "%v-%s" $since $year) $year -}}
+    {{- $owner := $authorName | default .Site.Title -}}
+    {{- $copyright = printf "© %s %s" $years $owner -}}
+  {{- end -}}
+{{- end -}}
 
 {{- /* 确定页面上下文 */ -}}
 {{- $pctx := . }}
-{{- if .IsHome }}{{ $pctx = .Site }}{{ end }}
+{{- if or .IsHome (eq .Kind "taxonomy") (and .IsSection (eq .Type "archives")) }}
+  {{- $pctx = .Site }}
+{{- end }}
 {{- $pages := $pctx.RegularPages }}
 {{- $mainSections := .Site.MainSections }}
 {{- $pages = where $pages "Section" "in" $mainSections }}
@@ -26,7 +42,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ .Site.Title }}{{ end }}</title>
-    <link>{{ .Permalink }}</link>
+    <link>{{ (.OutputFormats.Get "HTML").Permalink }}</link>
     <description>Recent content from {{ .Site.Title }}</description>
     <generator>Hugo</generator>
     <language>{{ site.Language.Locale }}</language>
@@ -34,8 +50,8 @@
     <managingEditor>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</managingEditor>
     <webMaster>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</webMaster>
     {{ end }}
-    <copyright>{{ $copyright }}</copyright>
-    {{ if not .Date.IsZero }}
+    {{ with $copyright }}<copyright>{{ . }}</copyright>{{ end }}
+    {{ if gt (len $pages) 0 }}
     <lastBuildDate>{{ (index $pages 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
     {{ end }}
     {{ with .OutputFormats.Get "RSS" }}
@@ -52,7 +68,7 @@
     {{- $articleFooterI18n := i18n "rss.date" (dict "pubDate" (.Date.Format "2006-01-02") "lastmod" (.Lastmod.Format "2006-01-02") "content" ($articleFooterContent | safeHTML)) -}}
     {{- $articleFooter := printf "<hr><p>%s</p>" $articleFooterI18n -}}
 
-    {{- if $showCopyright }}
+    {{- if and $showCopyright $copyright }}
       {{ $articleFooter = printf "%s<p>%s</p>" $articleFooter $copyright }}
     {{- end }}
     {{ $articleFooter = printf "%s]]>" $articleFooter }}
@@ -66,9 +82,9 @@
       <description>
         {{ $articleHeader | safeHTML }}
         {{ if $showFullContent }}
-          {{ .Content | safeHTML }}
+          {{ replace .Content "]]>" "]]]]><![CDATA[>" | safeHTML }}
         {{ else }}
-          {{ .Summary | safeHTML }}
+          {{ replace .Summary "]]>" "]]]]><![CDATA[>" | safeHTML }}
         {{ end }}
         {{ $articleFooter | safeHTML }}
       </description>

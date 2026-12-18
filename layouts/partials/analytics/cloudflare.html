@@ -1,0 +1,14 @@
+{{- $cf := .Site.Params.cloudflare_analytics -}}
+{{- $token := "" -}}
+{{- if reflect.IsMap $cf -}}
+  {{- if $cf.enable }}{{ $token = $cf.token | default "" }}{{ end -}}
+{{- else if $cf -}}
+  {{- $token = printf "%v" $cf -}}
+{{- end -}}
+{{- if $token -}}
+<script
+  defer
+  src="https://static.cloudflareinsights.com/beacon.min.js"
+  data-cf-beacon='{{ dict "token" $token | jsonify | safeHTMLAttr }}'
+></script>
+{{- end -}}

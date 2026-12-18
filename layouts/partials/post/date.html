@@ -1,23 +1,51 @@
+{{- if not .Date.IsZero -}}
 <div class="article-date">
   <span
     class="article-date-link icon-calendar"
     data-aos="{{ .Site.Params.animation.options.article.date }}"
   >
-    <time datetime="{{ .Date }}" itemprop="datePublished"
+    <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}" itemprop="datePublished"
       >{{ .Date.Format .Site.Params.dateFormat }}</time
     >
-    <time style="display: none;" id="post-update-time"
+    <time style="display: none;" id="post-update-time" datetime="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}"
       >{{ .Lastmod.Format .Site.Params.dateFormat }}</time
     >
   </span>
-  {{- if and .Site.Params.show_update_time (not (eq .Lastmod .Date)) -}}
+  {{- /* Show the update date only when it is a different day from the publish date;
+       the hidden time keeps dateModified available to search engines. */ -}}
+  {{- if and .Site.Params.show_update_time (not .Lastmod.IsZero) (ne (.Date.Format "2006-01-02") (.Lastmod.Format "2006-01-02")) -}}
     <span
       class="article-date-link icon-calendar-plus"
       data-aos="{{ .Site.Params.animation.options.article.date }}"
     >
-      <time datetime="{{ .Lastmod }}" itemprop="dateModified"
+      <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}" itemprop="dateModified"
         >{{ .Lastmod.Format .Site.Params.dateFormat }}</time
       >
     </span>
+  {{- else if not .Lastmod.IsZero -}}
+    <time style="display: none;" datetime="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}" itemprop="dateModified"
+      >{{ .Lastmod.Format .Site.Params.dateFormat }}</time
+    >
   {{- end -}}
 </div>
+{{- end -}}
+{{- if or .Params.categories .Params.tags -}}
+  <div class="article-meta-tags">
+    {{- partial "post/category.html" . -}}
+    {{- partial "post/tag.html" . -}}
+  </div>
+{{- end -}}
+{{- if in .Site.Params.mainSections .Section -}}
+  <span
+    class="article-date-link icon-pencil"
+    data-aos="{{ .Site.Params.animation.options.article.date }}"
+  >
+    {{- i18n "post.count" .WordCount -}}
+  </span>
+  <span
+    class="article-date-link icon-clock"
+    data-aos="{{ .Site.Params.animation.options.article.date }}"
+  >
+    {{- i18n "post.time" .ReadingTime -}}
+  </span>
+{{- end -}}

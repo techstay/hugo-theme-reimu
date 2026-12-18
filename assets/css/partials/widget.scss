@@ -11,18 +11,10 @@
   margin: 40px 0 0 0;
   background: var(--color-wrap);
   border-radius: $post-radius;
-  transition: 0.3s;
-}
+  transition: box-shadow 0.25s;
 
-.widget-wrapper {
-  transition: 0.3s;
-
-  .aos-animate {
-    transition-property: initial !important;
-
-    &:hover {
-      box-shadow: var(--shadow-card-hover);
-    }
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
@@ -102,5 +94,204 @@
       border-radius: 50%;
       opacity: 1;
     }
+  }
+}
+
+// Tabbed sidebar widget card (keeps sidebar height compact and adaptive)
+.widget-tabs-card {
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+.widget-tabs-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-background) 42%, var(--color-wrap));
+}
+
+.widget-tabs-indicator {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  border-radius: 8px;
+  background: var(--color-wrap);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+  [data-theme="dark"] & {
+    background: var(--red-5-5);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.widget-tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--grey-7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.22s ease;
+
+  &:hover {
+    color: var(--red-1);
+  }
+
+  &.is-active {
+    color: var(--red-1);
+  }
+}
+
+.widget-tabs-body {
+  padding: 14px 16px 16px;
+}
+
+.widget-tab-panel {
+  &[hidden] {
+    display: none;
+  }
+
+  .widget {
+    padding: 0;
+  }
+}
+
+.widget-tagcloud-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.widget-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--red-5-5);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-link) !important;
+  opacity: 0.95 !important;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease !important;
+
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .widget-tag-name {
+    margin: 0 !important;
+    color: inherit !important;
+  }
+
+  .widget-tag-count {
+    margin: 0 !important;
+    font-size: 11px;
+    opacity: 0.65;
+    color: inherit !important;
+  }
+
+  &:hover {
+    background: var(--red-1);
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px var(--color-red-3-shadow);
+
+    .widget-tag-count {
+      opacity: 0.9;
+    }
+
+    [data-theme="dark"] & {
+      color: #1a1b1f !important;
+    }
+  }
+}
+
+.widget-compact-list {
+  li {
+    display: flex;
+    align-items: center;
+    padding: 5px 4px;
+    margin-top: 2px !important;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      gap: 8px;
+    }
+  }
+
+  .widget-item-text {
+    margin: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit !important;
+  }
+
+  .widget-item-badge {
+    margin: 0 !important;
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--red-5-5);
+    color: var(--grey-7) !important;
+
+    [data-theme="dark"] & {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+}
+
+.widget-recent-list {
+  li {
+    padding: 5px 0;
+    margin-top: 2px !important;
+  }
+}
+
+.widget-tab-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+  text-align: right;
+}
+
+.widget-tab-more {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red-1);
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
   }
 }

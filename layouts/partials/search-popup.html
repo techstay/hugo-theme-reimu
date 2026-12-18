@@ -1,0 +1,17 @@
+{{- if or .Site.Params.algolia_search.enable .Site.Params.local_search.enable -}}
+  <div class="site-search">
+    <div class="reimu-popup popup" role="dialog" aria-modal="true" aria-label="{{ i18n "search" }}">
+      <div class="reimu-search">
+        <div class="reimu-search-input-icon"></div>
+        <div id="reimu-search-input"></div>
+        <button type="button" class="popup-btn-close" aria-label="Esc"></button>
+      </div>
+      <div class="reimu-results">
+        <div id="reimu-stats" role="status"></div>
+        <div id="reimu-hits"></div>
+        <div id="reimu-pagination" class="reimu-pagination"></div>
+      </div>
+      <img class="reimu-bg" src="{{ "images/reimu.png" | relURL }}" alt="" loading="lazy" decoding="async" />
+    </div>
+  </div>
+{{- end -}}

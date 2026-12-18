@@ -19,66 +19,17 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
 };
 
 (function () {
-  // A Simple EventListener
-  [Element, Document, Window].forEach((target) => {
-    target.prototype._addEventListener = target.prototype
-      .addEventListener as any;
-    target.prototype._removeEventListener = target.prototype
-      .removeEventListener as any;
-    target.prototype.addEventListener = target.prototype.on = function (
-      name: any,
-      listener: any,
-      options: any,
-    ) {
-      this.__listeners__ = this.__listeners__ || {};
-      this.__listeners__[name] = this.__listeners__[name] || [];
-
-      // Check if the listener is already added
-      for (let [l, o] of this.__listeners__[name]) {
-        if (l === listener && JSON.stringify(o) === JSON.stringify(options)) {
-          return this; // Listener is already added, do nothing
-        }
-      }
-      this.__listeners__[name].push([listener, options]);
-      this._addEventListener(name, listener, options);
-      return this;
-    };
-    target.prototype.removeEventListener = target.prototype.off = function (
-      name: any,
-      listener: any,
-      options: any,
-    ) {
-      if (!this.__listeners__ || !this.__listeners__[name]) {
-        return this;
-      }
-      if (!listener) {
-        // remove all event listeners
-        this.__listeners__[name].forEach(([listener, options]) => {
-          this.removeEventListener(name, listener, options);
-        });
-        delete this.__listeners__[name];
-        return this;
-      }
-      this._removeEventListener(name, listener, options);
-      this.__listeners__[name] = this.__listeners__[name].filter(
-        ([l, o]) =>
-          l !== listener || JSON.stringify(o) !== JSON.stringify(options),
-      );
-      if (this.__listeners__[name].length === 0) {
-        delete this.__listeners__[name];
-      }
-      return this;
-    };
-  });
   // Simple Selector
   window._$ = (selector: string) => document.querySelector(selector);
   window._$$ = (selector: string) => document.querySelectorAll(selector);
 
   // dark_mode
-  const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const resolveIsDark = (config: string) =>
+    config === "true" || (config === "auto" && darkMediaQuery.matches);
+
   function setTheme(config: string) {
-    const isAuto = config === "auto";
-    const isDark = config === "true" || (isAuto && osMode);
+    const isDark = resolveIsDark(config);
 
     if (isDark) {
       document.documentElement.setAttribute("data-theme", "dark");
@@ -95,13 +46,96 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
             ? "sun"
             : "circle-half-stroke"
       }-btn`;
+      const labels = window.siteConfig?.i18n?.dark_mode;
+      const modeLabel =
+        config === "true"
+          ? labels?.dark || "Dark mode (click to follow system)"
+          : config === "false"
+            ? labels?.light || "Light mode (click for dark mode)"
+            : labels?.auto || "System theme (click for light mode)";
+      themeButton.setAttribute("title", modeLabel);
+      themeButton.setAttribute("aria-label", modeLabel);
     }
 
     document.body.dispatchEvent(
       new CustomEvent("reimu:theme-set", {
         detail: { isDark, mode: config },
-      })
+      }),
     );
+  }
+
+  function applyThemeWithTransition(config: string, event?: MouseEvent) {
+    const prevIsDark =
+      document.documentElement.getAttribute("data-theme") === "dark";
+    const nextIsDark = resolveIsDark(config);
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      }
+    ).startViewTransition;
+
+    if (
+      !startViewTransition ||
+      prefersReducedMotion ||
+      prevIsDark === nextIsDark
+    ) {
+      document.documentElement.classList.add("theme-switching");
+      setTheme(config);
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove("theme-switching");
+      });
+      return;
+    }
+
+    let x = event?.clientX ?? 0;
+    let y = event?.clientY ?? 0;
+    if (!x && !y && themeButton) {
+      const rect = themeButton.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    document.documentElement.classList.add("theme-switching");
+
+    const transition = startViewTransition.call(document, () => {
+      setTheme(config);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 420,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        // Ignore aborted transitions when toggled rapidly
+      });
+
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove("theme-switching");
+    });
   }
 
   const dmConfig = (window as any).siteConfig?.dark_mode || {};
@@ -110,17 +144,25 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
   if (dmConfig.button !== false) {
     themeButton = document.createElement("a");
     themeButton.className = "nav-icon dark-mode-btn";
+    themeButton.setAttribute("role", "button");
+    themeButton.tabIndex = 0;
     _$("#sub-nav")?.append(themeButton);
 
-    themeButton.addEventListener(
-      "click",
-      throttle(() => {
-        const modes = ["auto", "false", "true"];
-        const nextMode =
-          modes[(modes.indexOf(localStorage.getItem("dark_mode")) + 1) % 3];
-        setTheme(nextMode);
-      }, 1000),
-    );
+    const toggleDarkMode = (event?: MouseEvent) => {
+      const modes = ["auto", "false", "true"];
+      const currentMode = localStorage.getItem("dark_mode") || "auto";
+      const nextMode = modes[(modes.indexOf(currentMode) + 1) % 3];
+      applyThemeWithTransition(nextMode, event);
+    };
+    themeButton.addEventListener("click", (event: MouseEvent) => {
+      toggleDarkMode(event);
+    });
+    themeButton.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleDarkMode();
+      }
+    });
   }
 
   const savedMode =
@@ -129,31 +171,42 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
     "auto";
   setTheme(savedMode);
 
-  let oldScrollTop = 0;
-  document.addEventListener("scroll", () => {
-    let scrollTop =
-      document.documentElement.scrollTop || document.body.scrollTop;
-    const diffY = scrollTop - oldScrollTop;
-    window.diffY = diffY;
-    oldScrollTop = scrollTop;
-    if (diffY < 0) {
-      _$("#header-nav")?.classList.remove("header-nav-hidden");
-    } else {
-      _$("#header-nav")?.classList.add("header-nav-hidden");
+  darkMediaQuery.addEventListener("change", () => {
+    const currentMode =
+      localStorage.getItem("dark_mode") ||
+      document.documentElement.getAttribute("data-theme-mode") ||
+      "auto";
+    if (currentMode === "auto") {
+      setTheme("auto");
     }
   });
 
-  if (window.Pace) {
-    Pace.on("done", () => {
-      Pace.sources[0].elements = [];
-    });
-  }
+  let oldScrollTop = 0;
+  let scrollTicking = false;
+  document.addEventListener(
+    "scroll",
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        const scrollTop =
+          document.documentElement.scrollTop || document.body.scrollTop;
+        const diffY = scrollTop - oldScrollTop;
+        window.diffY = diffY;
+        oldScrollTop = scrollTop;
+        if (diffY < 0) {
+          _$("#header-nav")?.classList.remove("header-nav-hidden");
+        } else if (diffY > 0) {
+          _$("#header-nav")?.classList.add("header-nav-hidden");
+        }
+        scrollTicking = false;
+      });
+    },
+    { passive: true },
+  );
 
-  // generateScheme
-  if (window.materialTheme) {
-    const extractor = new materialTheme.ColorThemeExtractor({
-      needTransition: false,
-    });
+  if (window.reimuColors) {
+    const colors = window.reimuColors;
     function appendStylesheet() {
       const existingStyle = _$("#reimu-generated-theme-style");
       if (existingStyle) {
@@ -197,44 +250,43 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
       style.textContent = css;
       document.body.appendChild(style);
     }
-    const applyScheme = (scheme: any) => {
-      document.documentElement.style.setProperty(
-        "--md-sys-color-primary-light",
-        extractor.hexFromArgb(scheme.schemes.light.props.primary),
-      );
-      document.documentElement.style.setProperty(
-        "--md-sys-color-primary-dark",
-        extractor.hexFromArgb(scheme.schemes.dark.props.primary),
-      );
-    };
-    async function generateScheme(imageFile: HTMLImageElement) {
-      const scheme = await extractor.generateThemeSchemeFromImage(imageFile);
-      applyScheme(scheme);
-      appendStylesheet();
+    // Sample the entire source image regardless of the banner's CSS crop.
+    function bannerPixels(image: HTMLImageElement) {
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 192 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas unavailable");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return context.getImageData(0, 0, canvas.width, canvas.height).data;
     }
 
-    window.generateSchemeHandler = () => {
-      if (window.bannerElement?.src) {
-        if (window.bannerElement.complete) {
-          generateScheme(bannerElement);
+    window.generateSchemeHandler = async () => {
+      const banner = window.bannerElement;
+      if (!banner) return;
+      try {
+        const image = banner.currentSrc || banner.src;
+        const rgb = banner.style.backgroundColor.match(/\d+/g);
+        if (!image && !rgb) return;
+        const { sourceColorFromImageBytes, themeFromSourceColor, hexFromArgb, argbFromRgb } =
+          await window.safeImport(colors.src, colors.integrity);
+        let source: number;
+        if (image) {
+          await banner.decode();
+          source = await sourceColorFromImageBytes(bannerPixels(banner));
+        } else if (rgb) {
+          source = argbFromRgb(...rgb.slice(0, 3).map(Number));
         } else {
-          window.bannerElement.addEventListener(
-            "load",
-            () => {
-              generateScheme(bannerElement);
-            },
-            { once: true },
-          );
+          return;
         }
-      } else if (window.bannerElement?.style.background) {
-        const rgba = window.bannerElement.style.background.match(/\d+/g);
-        const scheme = extractor.generateThemeScheme({
-          r: parseInt(rgba[0]),
-          g: parseInt(rgba[1]),
-          b: parseInt(rgba[2]),
-        });
-        applyScheme(scheme);
+        const { schemes } = themeFromSourceColor(source);
+        const style = document.documentElement.style;
+        style.setProperty("--md-sys-color-primary-light", hexFromArgb(schemes.light.primary));
+        style.setProperty("--md-sys-color-primary-dark", hexFromArgb(schemes.dark.primary));
         appendStylesheet();
+      } catch (error) {
+        console.warn("Using default banner colors", error);
       }
     };
   }
@@ -260,8 +312,9 @@ window.safeImport = async (url: string, integrity?: string) => {
 
   const blob = new Blob([moduleContent], { type: "application/javascript" });
   const blobUrl = URL.createObjectURL(blob);
-  const module = await import(blobUrl);
-  URL.revokeObjectURL(blobUrl);
-
-  return module;
+  try {
+    return await import(blobUrl);
+  } finally {
+    URL.revokeObjectURL(blobUrl);
+  }
 };

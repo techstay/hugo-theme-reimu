@@ -1,36 +1,26 @@
 {{- if or .PrevInSection .NextInSection -}}
+  {{- $useCors := .Site.Params.material_theme.enable -}}
   <nav
     id="article-nav"
     aria-label="Article navigation"
     data-aos="{{ .Site.Params.animation.options.article.nav }}"
   >
     {{- if .PrevInSection -}}
+      {{- $prevRaw := "" -}}
+      {{- if and .PrevInSection.Params.cover (not (strings.HasPrefix .PrevInSection.Params.cover "rgb")) -}}
+        {{- $prevRaw = .PrevInSection.Params.cover -}}
+      {{- else -}}
+        {{- $prevRaw = partial "helpers/randomCover.html" . | default .Site.Params.banner -}}
+      {{- end -}}
+      {{- $prevThumb := partial "helpers/thumbUrl.html" (dict "url" $prevRaw "width" 720) -}}
       <div class="article-nav-link-wrap left">
-        {{- if and .PrevInSection.Params.cover (not (strings.HasPrefix .PrevInSection.Params.cover "rgb")) -}}
-          <img
-            data-src="{{ .PrevInSection.Params.cover | relURL }}"
-            data-sizes="auto"
-            alt="{{ .PrevInSection.Title }}"
-            class="lazyload"
-          />
-        {{- else -}}
-          {{- $covers := partial "helpers/randomCover.html" . -}}
-          {{- if $covers -}}
-            <img
-              data-src="{{ $covers | relURL }}"
-              data-sizes="auto"
-              alt="{{ .PrevInSection.Title }}"
-              class="lazyload"
-            />
-          {{- else -}}
-            <img
-              data-src="{{ .Site.Params.banner | relURL }}"
-              data-sizes="auto"
-              alt="{{ .PrevInSection.Title }}"
-              class="lazyload"
-            />
-          {{- end -}}
-        {{- end -}}
+        <img
+          {{ if $useCors }}crossorigin="anonymous"{{ end }}
+          src="{{ $prevThumb | relURL }}"
+          alt="{{ .PrevInSection.Title }}"
+          loading="lazy"
+          decoding="async"
+        />
         <a
           href="{{ .PrevInSection.Permalink | relURL }}"
           aria-label="{{ i18n "newer" }}: {{- if .PrevInSection.Title -}}
@@ -56,32 +46,21 @@
     {{- end -}}
 
     {{- if .NextInSection -}}
+      {{- $nextRaw := "" -}}
+      {{- if and .NextInSection.Params.cover (not (strings.HasPrefix .NextInSection.Params.cover "rgb")) -}}
+        {{- $nextRaw = .NextInSection.Params.cover -}}
+      {{- else -}}
+        {{- $nextRaw = partial "helpers/randomCover.html" . | default .Site.Params.banner -}}
+      {{- end -}}
+      {{- $nextThumb := partial "helpers/thumbUrl.html" (dict "url" $nextRaw "width" 720) -}}
       <div class="article-nav-link-wrap right">
-        {{- if and .NextInSection.Params.cover (not (strings.HasPrefix .NextInSection.Params.cover "rgb")) -}}
-          <img
-            data-src="{{ .NextInSection.Params.cover | relURL }}"
-            data-sizes="auto"
-            alt="{{ .NextInSection.Title }}"
-            class="lazyload"
-          />
-        {{- else -}}
-          {{- $covers := partial "helpers/randomCover.html" . -}}
-          {{- if $covers -}}
-            <img
-              data-src="{{ $covers | relURL }}"
-              data-sizes="auto"
-              alt="{{ .NextInSection.Title }}"
-              class="lazyload"
-            />
-          {{- else -}}
-            <img
-              data-src="{{ .Site.Params.banner | relURL }}"
-              data-sizes="auto"
-              alt="{{ .NextInSection.Title }}"
-              class="lazyload"
-            />
-          {{- end -}}
-        {{- end -}}
+        <img
+          {{ if $useCors }}crossorigin="anonymous"{{ end }}
+          src="{{ $nextThumb | relURL }}"
+          alt="{{ .NextInSection.Title }}"
+          loading="lazy"
+          decoding="async"
+        />
         <a
           href="{{ .NextInSection.Permalink | relURL }}"
           aria-label="{{ i18n "older" }}: {{- if .NextInSection.Title -}}

@@ -25,59 +25,23 @@ declare global {
     selectors: string,
   ): NodeListOf<E>;
   /**
-   * Pace.js
-   *
-   * https://github.com/CodeByZach/pace
+   * Motion (CDN UMD global)
    */
-  var Pace: {
-    on: (event: string, handler: () => void) => void;
-    sources: any[];
-  };
-  /**
-   * AOS.js
-   */
-  type easingOptions =
-    | "linear"
-    | "ease"
-    | "ease-in"
-    | "ease-out"
-    | "ease-in-out"
-    | "ease-in-back"
-    | "ease-out-back"
-    | "ease-in-out-back"
-    | "ease-in-sine"
-    | "ease-out-sine"
-    | "ease-in-out-sine"
-    | "ease-in-quad"
-    | "ease-out-quad"
-    | "ease-in-out-quad"
-    | "ease-in-cubic"
-    | "ease-out-cubic"
-    | "ease-in-out-cubic"
-    | "ease-in-quart"
-    | "ease-out-quart"
-    | "ease-in-out-quart";
-  interface AOSOptions {
-    offset: number;
-    delay: number;
-    duration: number;
-    disable: boolean;
-    once: boolean;
-    startEvent: string;
-    throttleDelay: number;
-    debounceDelay: number;
-    easing: easingOptions;
-  }
-  var AOS: {
-    init: (options: Partial<AOSOptions>) => void;
-    refresh: (initialize?: boolean) => void;
-    refreshHard: () => void;
-  };
+  var Motion: {
+    animate: (...args: any[]) => any;
+    inView: (
+      elementOrSelector: any,
+      onStart: (...args: any[]) => any,
+      options?: any,
+    ) => () => void;
+  } | undefined;
   /**
    * Record the difference between the current scroll position and the previous scroll position
    */
   var diffY: number;
   var ALGOLIA_CONFIG: {
+    localURL: string;
+    remote: boolean;
     logo: string;
     algolia: {
       applicationID: string;
@@ -93,16 +57,13 @@ declare global {
       };
     };
   };
-  var instantsearch: any;
   var algoliasearch: any;
   var walineInstance: any;
-  var ClipboardJS: any;
-  var Pjax: any;
-  var QRCode: any;
+  var qrcode: any;
   var snapdom: any;
-  var materialTheme: any;
+  var reimuColors: { src: string; integrity: string } | undefined;
   var bannerElement: HTMLImageElement | undefined;
-  var generateSchemeHandler: () => void;
+  var generateSchemeHandler: (() => Promise<void>) | undefined;
   var throttle: (
     func: (...args: any[]) => void,
     limit: number,
@@ -116,16 +77,38 @@ declare global {
    */
   var endLoading: (() => void) | undefined;
   /**
-   * AOS init
+   * Motion scroll-reveal initializer
    */
-  var aosInit: (() => void) | undefined;
-  /**
-   * PanZoom instances list
-   */
-  var __panZoomList: any[] | undefined;
+  var motionInit: (() => void) | undefined;
 
   var siteConfig: {
     icon_font?: string | boolean;
+    lightbox?: boolean;
+    home_categories?: {
+      autoplay?: boolean;
+      interval?: number;
+    };
+    dark_mode?: {
+      button?: boolean;
+      mode?: string;
+    };
+    i18n?: {
+      dark_mode?: {
+        dark?: string;
+        light?: string;
+        auto?: string;
+      };
+      carousel_item?: string;
+      diagram?: {
+        zoom_in?: string;
+        zoom_out?: string;
+        reset?: string;
+      };
+      code?: {
+        copy?: string;
+        expand?: string;
+      };
+    };
     clipboard?: {
       success: string;
       fail: string;
@@ -169,42 +152,6 @@ declare global {
 
   var katexTagOverflowHandler: () => void;
 
+  var reimuDiagram: (svg: SVGSVGElement) => void;
   var safeImport: (url: string, integrity?: string) => Promise<any>;
-
-  interface Window {
-    on: (
-      type: string,
-      listener?: EventListenerOrEventListenerObject,
-      options?: boolean | AddEventListenerOptions,
-    ) => Element;
-    off: (
-      type: string,
-      listener?: EventListenerOrEventListenerObject,
-      options?: boolean | EventListenerOptions,
-    ) => Element;
-    _addEventListener: (
-      type: string,
-      listener?: EventListenerOrEventListenerObject,
-      options?: boolean | AddEventListenerOptions,
-    ) => Element;
-    _removeEventListener: (
-      type: string,
-      listener?: EventListenerOrEventListenerObject,
-      options?: boolean | EventListenerOptions,
-    ) => Element;
-  }
-
-  interface Element {
-    on: typeof window.on;
-    off: typeof window.off;
-    _addEventListener: typeof window._addEventListener;
-    _removeEventListener: typeof window._removeEventListener;
-  }
-
-  interface Document {
-    on: typeof window.on;
-    off: typeof window.off;
-    _addEventListener: typeof window._addEventListener;
-    _removeEventListener: typeof window._removeEventListener;
-  }
 }

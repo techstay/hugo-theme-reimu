@@ -1,0 +1,9 @@
+{{- $src := .Destination -}}
+{{- $image := false -}}
+{{- $url := urls.Parse $src -}}
+{{- if and (not $url.IsAbs) (not $url.Host) $url.Path -}}
+  {{- $image = .Page.Resources.Get $url.Path -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if and $image (in (slice "image/jpeg" "image/png" "image/gif" "image/webp") $image.MediaType.Type) }} width="{{ $image.Width }}" height="{{ $image.Height }}"{{ end }}>

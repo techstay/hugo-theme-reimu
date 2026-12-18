@@ -1,4 +1,7 @@
 (() => {
+  const codeLabels = window.siteConfig?.i18n?.code;
+  const copyLabel = (codeLabels?.copy || "Copy code").replace(/"/g, "&quot;");
+  const expandLabel = (codeLabels?.expand || "Toggle code block").replace(/"/g, "&quot;");
   const codeFigcaption = `
   <div class="code-figcaption">
     <div class="code-left-wrap">
@@ -6,8 +9,8 @@
       <div class="code-lang"></div>
     </div>
     <div class="code-right-wrap">
-      <div class="code-copy icon-copy"></div>
-      <div class="icon-chevron-down code-expand"></div>
+      <div class="code-copy icon-copy" role="button" tabindex="0" aria-label="${copyLabel}" title="${copyLabel}"></div>
+      <div class="icon-chevron-down code-expand" role="button" tabindex="0" aria-label="${expandLabel}" title="${expandLabel}"></div>
     </div>
   </div>
   <div class="code-figcaption-bottom">
@@ -28,10 +31,6 @@
             expandThreshold)
       ) {
         element.classList.add("code-closed");
-        // force rerender element to refresh AOS
-        element.style.display = "none";
-        void element.offsetWidth;
-        element.style.display = "";
       }
     }
     const codeFigcaptionBottom = element.querySelector(
@@ -64,8 +63,15 @@
   });
   // 代码收缩
   _$$(".code-expand").forEach((element) => {
-    element.off("click").on("click", () => {
+    const toggle = () => {
       element.closest("div.highlight")?.classList.toggle("code-closed");
+    };
+    element.addEventListener("click", toggle);
+    element.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
     });
   });
 
@@ -100,13 +106,9 @@
     }
   });
 
-  if (!window.ClipboardJS) {
-    return;
-  }
-
-  const getLocalizedText = (config, defaultText) => {
+  const getLocalizedText = (config: any, defaultText: string) => {
     if (typeof config === "string") return config;
-    if (typeof config === "object") {
+    if (typeof config === "object" && config !== null) {
       const lang = document.documentElement.lang.toLowerCase();
       const key = Object.keys(config).find((k) => k.toLowerCase() === lang);
       if (key && config[key]) return config[key];
@@ -114,78 +116,65 @@
     return defaultText;
   };
 
-  // 代码复制
-  const clipboard = new ClipboardJS(".code-copy", {
-    text: (trigger) => {
-      let td =
-        trigger.parentNode.parentNode.parentNode.querySelector(
-          "tr td:last-of-type",
-        );
-
-      if (!td) {
-        td = trigger.parentNode.parentNode.parentNode.querySelector("code");
-      }
-
+  // Native Clipboard API copy (no ClipboardJS dependency)
+  _$$(".code-copy").forEach((trigger) => {
+    const copyCode = async () => {
+      const highlight = trigger.closest("div.highlight");
+      if (!highlight) return;
+      const td =
+        (highlight.querySelector("tr td:last-of-type") as HTMLElement | null) ||
+        (highlight.querySelector("code") as HTMLElement | null);
       let selectedText = td?.innerText || "";
 
-      if (window.siteConfig.clipboard.copyright?.enable) {
-        if (
-          selectedText.length >= window.siteConfig.clipboard.copyright?.count
-        ) {
-          selectedText +=
-              "\n\n" +
-              window.siteConfig.clipboard.copyright?.content || "";
+      const clipCfg = window.siteConfig?.clipboard;
+      if (clipCfg?.copyright?.enable) {
+        const notice = clipCfg.copyright.content?.trim();
+        if (notice && selectedText.length >= (clipCfg.copyright.count || 0)) {
+          selectedText += "\n\n" + notice;
         }
       }
-      return selectedText;
-    },
-  });
-  clipboard.on("success", (e) => {
-    e.trigger.classList.add("icon-check");
-    e.trigger.classList.remove("icon-copy");
-    const successConfig = window.siteConfig.clipboard.success;
-    const successText = getLocalizedText(
-      successConfig,
-      "Copy successfully (*^▽^*)",
-    );
-    _$("#copy-tooltip").innerText = successText;
-    _$("#copy-tooltip").style.opacity = "1";
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = "0";
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-check");
-    }, 1000);
-    e.clearSelection();
+
+      const tooltip = _$("#copy-tooltip") as HTMLElement | null;
+      try {
+        await navigator.clipboard.writeText(selectedText);
+        trigger.classList.add("icon-check");
+        trigger.classList.remove("icon-copy");
+        if (tooltip) {
+          tooltip.innerText = getLocalizedText(
+            clipCfg?.success,
+            "Copy successfully (*^▽^*)",
+          );
+          tooltip.style.opacity = "1";
+        }
+        setTimeout(() => {
+          if (tooltip) tooltip.style.opacity = "0";
+          trigger.classList.add("icon-copy");
+          trigger.classList.remove("icon-check");
+        }, 1000);
+      } catch {
+        trigger.classList.add("icon-times");
+        trigger.classList.remove("icon-copy");
+        if (tooltip) {
+          tooltip.innerText = getLocalizedText(
+            clipCfg?.fail,
+            "Copy failed (ﾟ⊿ﾟ)ﾂ",
+          );
+          tooltip.style.opacity = "1";
+        }
+        setTimeout(() => {
+          if (tooltip) tooltip.style.opacity = "0";
+          trigger.classList.add("icon-copy");
+          trigger.classList.remove("icon-times");
+        }, 1000);
+      }
+    };
+    trigger.addEventListener("click", copyCode);
+    trigger.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        void copyCode();
+      }
+    });
   });
 
-  clipboard.on("error", (e) => {
-    e.trigger.classList.add("icon-times");
-    e.trigger.classList.remove("icon-copy");
-    const failConfig = window.siteConfig.clipboard.fail;
-    const failText = getLocalizedText(
-      failConfig,
-      "Copy failed (ﾟ⊿ﾟ)ﾂ",
-    );
-    _$("#copy-tooltip").innerText = failText;
-    _$("#copy-tooltip").style.opacity = "1";
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = "0";
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-times");
-    }, 1000); 
-  });
-
-  // clear clipboard when pjax:send
-  if (window.Pjax) {
-    window.addEventListener(
-      "pjax:send",
-      () => {
-        clipboard.destroy();
-      },
-      { once: true },
-    );
-  }
-
-  // Since we add code-closed class to the figure element, we need to refresh AOS
-  window.AOS?.refresh();
 })();
