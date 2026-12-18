@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="55%" stop-color="#ffa8a8"/>
+      <stop offset="100%" stop-color="#fff0f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="590" cy="140" r="64" fill="#fff5f5" opacity="0.92"/>
+  <path d="M0 360 Q180 260 380 330 T800 310 L800 500 L0 500 Z" fill="#e85959" opacity="0.55"/>
+  <path d="M0 410 Q260 320 520 390 T800 370 L800 500 L0 500 Z" fill="#b02a37" opacity="0.72"/>
+  <text x="48" y="458" font-family="system-ui, sans-serif" font-size="24" font-weight="600" fill="#fff5f5">Reimu Dawn · 800×500</text>
+</svg>

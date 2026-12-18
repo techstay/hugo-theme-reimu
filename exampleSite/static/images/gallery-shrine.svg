@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="36" fill="#fff5f5"/>
+  <rect x="36" y="36" width="528" height="528" rx="24" fill="none" stroke="#ff5252" stroke-width="8"/>
+  <path d="M120 190 Q300 155 480 190 L470 225 Q300 195 130 225 Z" fill="#d9383a"/>
+  <rect x="160" y="255" width="280" height="24" rx="6" fill="#d9383a"/>
+  <rect x="200" y="215" width="28" height="235" rx="6" fill="#b02a37"/>
+  <rect x="372" y="215" width="28" height="235" rx="6" fill="#b02a37"/>
+  <rect x="286" y="215" width="28" height="60" rx="4" fill="#b02a37"/>
+  <text x="300" y="515" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#b02a37">REIMU · 600×600</text>
+</svg>

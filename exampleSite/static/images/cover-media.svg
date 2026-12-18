@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640">
+  <defs>
+    <linearGradient id="poster" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b2d42"/>
+      <stop offset="100%" stop-color="#8d99ae"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="640" fill="url(#poster)"/>
+  <circle cx="240" cy="240" r="105" fill="#ef233c" opacity="0.85"/>
+  <polygon points="215,195 215,285 292,240" fill="#edf2f4"/>
+  <text x="240" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="700" fill="#edf2f4">MEDIA CARD</text>
+  <text x="240" y="492" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#dbe2ef">Offline Poster Cover</text>
+</svg>

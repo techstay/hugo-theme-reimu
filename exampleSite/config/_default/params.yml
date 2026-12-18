@@ -1,0 +1,96 @@
+# Site-specific overrides. All other options inherit from hugo-theme-reimu defaults.
+# See the theme's config/_default/params.yml for the complete reference of every option.
+
+author: "Reimu Maintainer"
+email: "hello@example.org"
+description: "Bilingual feature showcase and regression suite for hugo-theme-reimu."
+
+show_update_time: true
+
+paginate:
+  archive: 10
+  post: 2
+
+rss:
+  limit: 10
+  showFullContent: true
+  showCopyright: false
+
+code_block:
+  expand: 12
+
+mermaid:
+  zoom: true
+
+lightbox:
+  enable: true
+
+autospace:
+  enable: true
+
+article_copyright:
+  enable: true
+
+outdate:
+  enable: true
+  daysAgo: 180
+
+share:
+  - twitter
+  - bluesky
+  - weibo
+  - weixin
+
+social:
+  - name: github
+    url: "https://github.com/techstay/hugo-theme-reimu"
+    title: GitHub
+  - name: email
+    url: "mailto:hello@example.org"
+    title: Email
+
+# Optional site features (uncomment and customize as needed):
+#
+# random_banners:
+#   - "https://example.org/banners/1.avif"
+#   - "https://example.org/banners/2.avif"
+#
+# home_categories:
+#   enable: true
+#   carousel_style: coverflow
+#   content:
+#     - categories: tech
+#       cover: "https://example.org/covers/tech.jpg"
+#
+# waline:
+#   enable: true
+#   serverURL: "https://waline.example.org"
+#
+# algolia_search:
+#   enable: true
+#   appID: "YOUR_ALGOLIA_APP_ID"
+#   apiKey: "YOUR_SEARCH_ONLY_KEY"
+#   indexName: "blog"
+#
+# live2d:
+#   enable: true
+#   model_id: 5
+#   model_textures_id: 1
+#   force_default_config: false
+#
+# material_theme:
+#   enable: true
+#
+# google_analytics: "G-XXXXXXXXXX"
+# clarity: "YOUR_CLARITY_ID"
+# adsense:
+#   enable: true
+#   client: "ca-pub-XXXXXXXXXXXXXXXX"
+# quicklink:
+#   enable: true
+# firework:
+#   disable_on_mobile: true
+# triangle_badge:
+#   enable: true
+#   icon: github
+#   link: "https://github.com/yourname"

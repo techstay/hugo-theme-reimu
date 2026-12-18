@@ -18,6 +18,9 @@
 
 A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://github.com/D-Sketon/hexo-theme-reimu).
 
+> [!WARNING]
+> **Personal Fork Notice**: This repository ([techstay/hugo-theme-reimu](https://github.com/techstay/hugo-theme-reimu)) is a heavily customized personal fork of the upstream theme, and its commit history may be rewritten and force-pushed (`git push --force`) at any time. If you use this fork, **do not run `git pull` directly** when updating to avoid merge conflicts; instead, remove the local copy and re-clone, or run `git fetch --all && git reset --hard origin/main` to sync cleanly.
+
 ---
 
 | framework                    | repository                                                         | version                                                                                                                                                                                     | stars                                                                                              |
@@ -40,18 +43,16 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ### Code & Math
 
-- 🖥️ Code highlighting and copying
-- ➗ KaTeX / MathJax3 math formula support
-- 📊 Mermaid flowchart support
+- 🖥️ Syntax highlighting and native Clipboard copy (built-in `render-codeblock` hook works out of the box)
+- ➗ KaTeX / MathJax 4 math formula support
+- 📊 Mermaid 13 diagram support (native zoom & pan)
 
 ### Search & Comments
 
 - 🔍 Algolia search integration
 - 💬 Multiple comment systems support:
-  - Valine
   - Waline
   - Twikoo
-  - Gitalk
   - Giscus
   - Disqus
   - Utterances
@@ -59,14 +60,12 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ### Statistics & Analytics
 
-- 📊 Article reading statistics (Valine / Waline)
-- 👥 Visitor statistics (Busuanzi)
+- 📊 Article reading statistics (Waline)
+- 👥 Visitor statistics (Vercount)
+- 📈 Analytics (Google Analytics / Clarity / Umami / Cloudflare Web Analytics / Baidu)
 
 ### Media & Interactive Features
 
-- 🎵 Music player support:
-  - APlayer
-  - Meting
 - 🖼️ Lazy loading for images
 - ⚡ Loading animations
 - 🖱️ Mouse effects:
@@ -77,7 +76,6 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 ### Navigation & Structure
 
 - 📑 Table of Contents
-- 🔄 PJAX support
 - 🔧 Service Worker implementation
 - 📰 RSS feed
 
@@ -98,6 +96,7 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
   - Grid Layout
   - Foldable Panel
   - Spoiler
+  - Media cards & players: Douban (`douban`), Bangumi (`bgm`), Steam (`steam`), TMDB (`tmdb`), Game Score (`gamescore`), Bilibili (`bilibili`), NetEase Cloud Music (`netease`), Apple Music / Audio (`music`)
 - 🎨 Dynamic theme color adaptation
 - ©️ Article copyright declaration
 - 🌐 Custom CDN source / local source configuration
@@ -106,17 +105,17 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ## Installation
 
-> For beginners, you can directly use [hugo-reimu-template](https://github.com/D-Sketon/hugo-reimu-template). You only need to clone the repository and modify the configuration to get a basic blog!
+> Out-of-the-box setup: copy [`exampleSite/config/_default/`](./exampleSite/config/_default/) into your Hugo site root, customize `params.yml`, and start writing! Preview locally with `cd exampleSite && hugo server`.
 
 ### Method 1: Hugo Module (Recommended)
 
-Suitable for users familiar with the Go ecosystem, supports version management and automatic updates.
+Suitable for users familiar with the Go ecosystem, supports version management and explicit updates.
 
 ```bash
 hugo new site quickstart
 cd quickstart
 hugo mod init github.com/<your-github-username>/quickstart  # Replace <your-github-username> with your actual GitHub username
-echo 'theme = ["github.com/D-Sketon/hugo-theme-reimu"]' >> hugo.toml
+# Copy exampleSite/config/_default/ to your site root, then run:
 hugo server
 ```
 
@@ -142,17 +141,19 @@ Choose the installation method that suits you best, and you can start using **Hu
 
 ### Creating Configuration
 
+Copy `exampleSite/config/_default/` from this repository into your site root and customize `params.yml` as needed. You can preview the starter locally with `cd exampleSite && hugo server`.
+
 #### Theme Configuration
 
-Create a `_default` folder under the outer `config` folder, then copy the `config/_default/params.yml` from inside the theme to the `_default` folder. This file serves as the theme configuration file where you can modify theme settings.
+The theme ships complete defaults in `config/_default/params.yml`. Your site's `config/_default/params.yml` only needs to override your own settings.
 
 #### Data Configuration
 
-Copy all files from the theme's `config/data/` folder to the outer `data` folder. The files in this folder are used to configure data within the theme:
+To customize random covers, friend links, or CDN vendors, create a `data/` directory in your site root (all optional; theme defaults apply automatically):
 
-- `covers.yml` is used to configure random cover images
-- `friends.yml` is used to configure friend links
-- `vendor.yml` is used to configure CDN sources for third-party libraries
+- `data/covers.yml`: random post covers (see `data/reimu_covers.yml`)
+- `data/friends.yml`: friend links (see `data/reimu_friends.yml`)
+- `data/vendor.yml`: custom CDN vendor overrides (see `data/vendor.yml`)
 
 #### Static Resource Configuration
 
@@ -204,7 +205,7 @@ avatar: "avatar.webp"
 
 #### Cover
 
-For random cover images, refer to the file structure in the theme's `data/covers.yml`. Create a `covers.yml` file in the outer `data` folder with the following format:
+For random cover images, refer to the file structure in the theme's `data/reimu_covers.yml`. Create a `covers.yml` file in the outer `data` folder with the following format:
 
 ```yaml
 - https://example.com/1.jpg
@@ -286,7 +287,7 @@ sidebar: left # left | right | false
 ---
 ```
 
-> When sidebar is set to false, the sidebar will be hidden, and the APlayer player and widgets will not be displayed at the same time.
+> When sidebar is set to false, the sidebar will be hidden, and widgets will not be displayed at the same time.
 
 #### TOC
 
@@ -365,7 +366,7 @@ footer:
   since: 2020 # The starting year displayed in the copyright information (e.g., 2020-current year)
   powered: true # Whether to display copyright information
   count: true # Whether to display word count and reading time statistics
-  busuanzi: true # Whether to enable Busuanzi visitor counting statistics
+  vercount: true # Whether to enable Vercount visitor counting statistics (production only)
 ```
 
 #### ICP Filing
@@ -453,25 +454,6 @@ comment:
   default: waline # Default comment system used when multiple are enabled
 ```
 
-If using [Valine](https://valine.js.org/)  
-Please refer to their official documentation to complete the `LeanCloud` configuration, then set `valine.enable` to `true` in `params.yml` and fill in your `appId` and `appKey`
-
-```yaml
-valine:
-  enable: true
-  appId: "your appId"
-  appKey: "your appKey"
-  pageSize: 10 # comment list page size
-  avatar: mp # gravatar style https://valine.js.org/#/avatar
-  # lang: zh-cn # deprecated, use html.lang instead
-  placeholder: Just go go # valine comment input placeholder(like: Please leave your footprints )
-  guest_info: nick,mail,link #valine comment header info
-  recordIP: true # whether to record the IP address of the commenters
-  highlight: true # whether to highlight the code blocks
-  visitor: false # whether to display the number of visitors
-  serverURLs: # leancloud server url
-```
-
 If using [Waline](https://waline.js.org/)  
 Please refer to their [official documentation](https://waline.js.org/guide/get-started/) to complete the `LeanCloud` configuration, then set `waline.enable` to `true` in `params.yml` and fill in your `serverURL`
 
@@ -480,13 +462,7 @@ waline:
   enable: true
   serverURL: "your server url"
   locale: {} # https://waline.js.org/guide/features/i18n.html#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%AF%AD%E8%A8%80
-  emoji:
-    - https://unpkg.com/@waline/emojis@1.2.0/weibo
-    - https://unpkg.com/@waline/emojis@1.2.0/alus
-    - https://unpkg.com/@waline/emojis@1.2.0/bilibili
-    - https://unpkg.com/@waline/emojis@1.2.0/qq
-    - https://unpkg.com/@waline/emojis@1.2.0/tieba
-    - https://unpkg.com/@waline/emojis@1.2.0/tw-emoji
+  emoji: [weibo, alus, bilibili, qq, tieba, tw-emoji]
   meta:
     - nick
     - mail
@@ -552,20 +528,6 @@ Notes:
 - If both `theme` values are empty, it will try to use the built-in Reimu-style CSS themes (to align cursor style, fonts, and static tokens with the site; dynamic tokens like `material_theme` are not supported).
 - Local `hugo server` (HTTP, usually without CORS headers) and default `github.io` static hosting commonly fail URL-theme validation; use a CORS-configured asset host (e.g., jsDelivr proxy).
 
-If using [gitalk](https://gitalk.github.io/)  
-Please refer to their [official documentation](https://github.com/gitalk/gitalk?tab=readme-ov-file#usage) to complete repository configuration, then set `gitalk.enable` to `true` in `params.yml` and fill in the corresponding data
-
-```yml
-gitalk:
-  enable: true
-  clientID: "your application client ID"
-  clientSecret: "your application client secret"
-  repo: "your repo"
-  owner: "repo owner"
-  admin: "repo owner and collaborators"
-  md5: false # Whether to use MD5 to encrypt the path
-```
-
 If using [Disqus](https://disqus.com/)  
 Please set `disqus.enable` to `true` in `params.yml`, and fill in your `shortname`
 
@@ -608,27 +570,9 @@ beaudar:
 <details>
 <summary>Site search</summary>
 
-Based on [Algolia](https://www.algolia.com/), please add the following configuration to your outer `hugo.toml`:
+Search is available without credentials. Reimu builds each language's `algolia.json` from `mainSections` and loads it on demand. Set `excludeFromSearch: true` on individual posts to omit them. Existing Hugo Algolia output definitions still work.
 
-```toml
-[outputs]
-home = ["Algolia", "HTML", "RSS"]
-
-[outputFormats.Algolia]
-baseName = "algolia"
-isPlainText = true
-mediaType = "application/json"
-notAlternative = true
-```
-
-This will generate an `algolia.json` file in the `public` folder, which is used for Algolia search. You can then use plugins like `atomic-algolia` to upload it to Algolia.
-
-Also, in `params.yml`, set `algolia_search.enable` to `true` and fill in the relevant information (**Important! Enter the Search-Only Key here, NOT the Admin Key!! Otherwise, your account may be vulnerable to attacks**)
-
-```yaml
-algolia_search:
-  enable: true
-```
+Set `algolia_search.enable`, `appID`, a search-only `apiKey` and `indexName` to use Algolia. Local search remains available if the service fails. Set `local_search.enable: false` to disable the fallback.
 
 </details>
 <details>
@@ -654,7 +598,7 @@ math: true
 ---
 ```
 
-> Note: Do not enable both KaTeX and MathJax3 at the same time.
+> Note: Do not enable both KaTeX and MathJax at the same time.
 
 #### KaTeX
 
@@ -666,9 +610,9 @@ math:
     enable: true
 ```
 
-#### MathJax3
+#### MathJax 4
 
-If using [MathJax3](https://www.mathjax.org/), set `math.mathjax.enable` to `true` in `params.yml`. You can add configurations in `options` (since Hugo automatically converts object keys to lowercase, configurations need to be placed in an array to avoid default behavior):
+If using [MathJax](https://www.mathjax.org/), set `math.mathjax.enable` to `true` in `params.yml`. You can add configurations in `options` (since Hugo automatically converts object keys to lowercase, configurations need to be placed in an array to avoid default behavior):
 
 ```yaml
 math:
@@ -731,17 +675,10 @@ If you want to continue using Font Awesome icons, set `icon_font` to `false`. Th
 ```yml
 fontawesome:
   high_priority:
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/regular.min.css
-      integrity: sha384-4qYppzjH8EiA+cGdaubu2vL7Rk8WGiqCSj7oRuP1uwtFWkfKNHD20lPfcrbQc8dU
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/solid.min.css
-      integrity: sha384-wbMWab3UDSPm2kvIgVOn/d9KPTecgPU1+Nb3zoQrm/oVu0EkPL6IaKinjbwW0rum
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/regular.min.css
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/solid.min.css
   low_priority:
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/brands.min.css
-      integrity: sha384-KTGeC2hIMzpeQakhsmzB9bZfhCD5xZZCgI1iZH6f/O457SxzlkzTQg/WXFNoi3ih
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/v5-font-face.min.css
-      integrity: sha384-nJ1ThfldViXoLpJ6jlKcP2beas8BMbYq26SG9Hi8cH89bZi4RZ644v7helMCqJxd
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/v4-font-face.min.css
-      integrity: sha384-UlkrhOIvZxJFd4MElSUp7ow6/RUeYKi/orfCZIRRiOENFuQPIAA3T3HjYfmBRhNq
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/brands.min.css
 ```
 
 </details>
@@ -778,23 +715,36 @@ dark_mode:
 
 The legacy format `dark_mode: {enable: true|false|auto}` is still supported.
 
-#### Analytics
+#### Analytics & Site Verification
 
-Disabled by default, supports Baidu Analytics, Google Analytics and Microsoft Clarity
+Disabled by default (injected only in production builds). Supports Baidu Analytics, Google Analytics, Microsoft Clarity, Umami, Cloudflare Web Analytics, and search engine site verification:
 
 ```yaml
 baidu_analytics: false
 google_analytics: false
 clarity: false
+umami:
+  enable: false
+  src: "https://cloud.umami.is/script.js"
+  website_id: ""
+cloudflare_analytics: false
+
+verification:
+  google: ""
+  bing: ""
+  baidu: ""
 ```
 
-#### Pace Progress Bar
+#### Lightbox & Native Auto-Spacing
 
-Enabled by default
+Enabled by default; toggle in `params.yml`:
 
 ```yaml
-pace:
+lightbox:
   enable: true
+
+autospace:
+  enable: true # Native CSS text-autospace
 ```
 
 #### Firework
@@ -809,17 +759,6 @@ firework:
 ```
 
 For detailed configuration, please check [mouse-firework](https://github.com/D-Sketon/mouse-firework)
-
-#### PJAX
-
-Disabled by default
-
-```yaml
-pjax:
-  enable: false
-```
-
-> PJAX is for users who need SPA features like music players. However, it's still experimental and may cause issues like **scripts not executing**, **scripts executing multiple times**, or **page rendering problems**. Please consider carefully!
 
 #### Service Worker
 
@@ -855,7 +794,12 @@ live2d_widgets:
 Enabled by default
 
 ```yml
-reimu_cursor: true
+reimu_cursor:
+  enable: true
+  cursor:
+    default: ../images/cursor/reimu-cursor-default.png
+    pointer: ../images/cursor/reimu-cursor-pointer.png
+    text: ../images/cursor/reimu-cursor-text.png
 ```
 
 #### Responsive Banner
@@ -901,17 +845,11 @@ copyright: true # Show copyright card?
 ---
 ```
 
-#### Quicklink
+#### Native navigation
 
-Enabled by default. When enabled, it preloads links while users stay on the page, improving user experience
+Native cross-document transitions follow reduced-motion preferences. Set `navigation.transitions: false` to disable them. The quicklink switch controls browser speculation rules.
 
-```yaml
-quicklink:
-  enable: true
-  timeout: 3000 # Timeout for quicklink
-  priority: true # Whether to prioritize loading the page
-  ignores: [] # Ignore the specified link, only support string array
-```
+Speculative prefetch is off by default. Enable it with `quicklink.enable: true`. Browsers without support keep standard navigation.
 
 #### Paragraph Anchor
 
@@ -996,71 +934,6 @@ sponsor: true # Show sponsorship QR codes?
 ---
 ```
 
-#### Music Player (v0.4.0+)
-
-> Recommended to enable PJAX first, otherwise the player may automatically pause
-
-Uses APlayer + Meting (optional), disabled by default
-
-##### Music Player Position (v0.12.1+)
-
-Default is after sidebar
-
-```yml
-player:
-  position: before_sidebar # before_sidebar / after_sidebar / after_widget
-```
-
-##### Pure APlayer
-
-Set `player.aplayer.enable` to `true` and configure `player.aplayer.options` according to [APlayer Docs](https://aplayer.js.org/#/home?id=options)
-
-```yaml
-player:
-  aplayer:
-    enable: true
-    options:
-      audio: [] # audio list
-      fixed:
-      autoplay:
-      loop:
-      order:
-      preload:
-      volume:
-      mutex:
-      listFolded:
-      lrcType:
-```
-
-##### APlayer + Meting
-
-Set both `player.aplayer.enable` and `player.meting.enable` to `true`. Configure `player.meting.options` according to [Meting Docs](https://github.com/metowolf/MetingJS?tab=readme-ov-file#option) and `player.aplayer.options` for APlayer configuration
-
-```yaml
-player:
-  aplayer:
-    enable: true
-    options:
-      audio: [] # this option will be overwritten by meting
-      fixed:
-      autoplay:
-      loop:
-      order:
-      preload:
-      volume:
-      mutex:
-      listFolded:
-      lrcType:
-  meting:
-    enable: true
-    meting_api: # custom api
-    options:
-      id:
-      server:
-      type:
-      auto:
-```
-
 #### Share Link / Card (v0.5.0+)
 
 Disabled by default, currently supports `facebook`, `twitter`, `bluesky`, `linkedin`, `reddit`, `weibo`, `qq`, `weixin`.
@@ -1124,6 +997,21 @@ triangle_badge:
 <summary>Built-in Shortcodes</summary>
 
 ### Built-in Shortcodes
+
+#### Media Cards & Players
+
+All media shortcodes include clean `.xml` templates so RSS feeds never leak `<script>` or `<iframe>` elements (see [`exampleSite/content/en/posts/media-shortcodes.md`](./exampleSite/content/en/posts/media-shortcodes.md)):
+
+| Shortcode | Purpose | Example |
+| :--- | :--- | :--- |
+| `gamescore` | Game review card (IGN / Metacritic / User score) | `{{< gamescore title="Elden Ring" ign="10" mc="96" user="8.2" comment="Review" >}}` |
+| `bilibili` | Bilibili video embed (`BV`, `av`/`aid`, multipart `page`/`p`) | `{{< bilibili BV1Ge411V7E2 2 >}}` or `{{< bilibili aid="498363026" p="2" >}}` |
+| `netease` | NetEase Cloud Music player (`song`/`playlist`/`album`) | `{{< netease 526468794 2 >}}` or `{{< netease 2265921590 playlist >}}` |
+| `music` | Compact audio card (iTunes Lookup or direct audio URL) | `{{< music 6784582944 jp >}}` or `{{< music src="https://..." title="Song" artist="Artist" >}}` |
+| `douban` | Douban movie / book / music card (build-time fetch) | `{{< douban 1309125 movie >}}` or `{{< douban "https://book.douban.com/subject/1007305/" >}}` |
+| `bgm` | Bangumi subject card (build-time fetch) | `{{< bgm 425998 >}}` or `{{< bgm "https://bgm.tv/subject/425998" >}}` |
+| `steam` | Steam store card (localized by site locale) | `{{< steam 1245620 >}}` or `{{< steam "https://store.steampowered.com/app/1245620/" >}}` |
+| `tmdb` | TMDB movie / TV card (requires `TMDB_API_KEY` env var) | `{{< tmdb movie 157336 >}}` or `{{< tmdb "https://www.themoviedb.org/tv/1399" >}}` |
 
 #### friendsLink Card
 
@@ -1555,10 +1443,10 @@ Additionally, `vendor` supports SRI (Subresource Integrity) verification. You ca
 
 ```yaml
 js:
-  clipboard: # Using SRI verification
-    src: webcache|clipboard@2.0.11/dist/clipboard.min.js
-    integrity: sha384-J08i8An/QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q
-  lazysizes: webcache|lazysizes@5.3.2/lazysizes.min.js # Without SRI verification
+  motion: # Using SRI verification
+    src: cdn_jsdelivr_npm|motion@15.0.3/dist/motion.js
+    integrity: sha384-rVNbiu5RyqVMla9qSIxxjT+ZfjWVul+pERGTqwEBgQRRHfZT+2md5BvDpQ11LFIs
+  mermaid: cdn_jsdelivr_npm|mermaid@13.0.0/dist/mermaid.min.js # Without SRI verification
 ```
 
 Both formats are supported. It's recommended to use SRI verification for external CDN resources to ensure resource integrity.
@@ -1598,8 +1486,27 @@ Both formats are supported. It's recommended to use SRI verification for externa
 
 ## Contributors
 
+- **Fork Maintainer & Contributor**: [@techstay](https://github.com/techstay) ([techstay/hugo-theme-reimu](https://github.com/techstay/hugo-theme-reimu))
+- **Upstream Contributors**:
+
 [![](https://contributors-img.web.app/image?repo=D-Sketon/hugo-theme-reimu)](https://github.com/D-Sketon/hugo-theme-reimu/graphs/contributors)
 
 ## License
 
 MIT
+
+## Deployment and dependency checks
+
+Set `adsense.enable` and `adsense.client` under site params to enable AdSense. Remove previous manual ad scripts. Set `HUGO_DEPLOY_ENV=preview` for preview builds to omit ads, analytics and visitor counts.
+
+Run `node <theme>/scripts/sync-algolia.mjs --dry-run` from the built site root. Supply `ALGOLIA_APP_ID` and `ALGOLIA_WRITE_API_KEY` only in private deployment settings. Automatic writes require Vercel or Netlify production, or `ALGOLIA_SYNC_PRODUCTION=true` on other runners. Use `--force` only for intentional manual uploads.
+
+Run `node scripts/check-dependencies.mjs` from the theme root to check npm versions and CDN integrity. The weekly workflow reports drift without publishing changes.
+
+Use `node scripts/check-dependencies.mjs --site ../my-blog` to include site YAML and TOML CDN pins. Deprecated direct packages, inconsistent pins, stale versions and failed integrity checks fail the audit. Packages without a stable release for two years, selected polyfills and older child dependency ranges are advisory. These checks examine declarations, not the contents of prebuilt bundles.
+
+Use `examples/vercel.json` for a module deployment. Merge the optional `examples/markup.toml` into the site config and enable raw HTML only for trusted content. From the site root, `node <theme>/scripts/build.mjs --dry-run` builds and checks `public/search-manifest.json` without uploading. Only enabled indexes are included. The upload key needs permission to copy settings, synonyms and rules, write temporary indexes, move them and delete failed staging indexes.
+
+Set `BROWSER_TEST=1` when running `node tests/site.mjs` from the theme to include Chrome checks via uv and Playwright.
+
+Run `node <theme>/scripts/media-search.mjs --help` in the site directory. Waline accepts pack names or complete URLs. Set `MERMAID_FIXTURE` to a local copy of the pinned Mermaid bundle for offline diagram tests.
