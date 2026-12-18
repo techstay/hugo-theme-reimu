@@ -1,0 +1,32 @@
+name: Check CDN integrity and dependencies
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["**/*.toml", "**/*.yaml", "**/*.yml", "scripts/**", "tests/**", "data/vendor.yml", "package.json", "layouts/**", "assets/**", "config/**"]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/sync.mjs
+      - run: node scripts/check-dependencies.mjs
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.172.3"
+          extended: true
+      - run: npm install --global sass@1.109.0
+      - run: node tests/site.mjs

@@ -1,0 +1,9 @@
+{
+  "installCommand": "dnf install -y golang jq && curl -fsSL https://github.com/sass/dart-sass/releases/download/1.109.0/dart-sass-1.109.0-linux-x64.tar.gz | tar -xz -C /usr/local && ln -sf /usr/local/dart-sass/sass /usr/local/bin/sass",
+  "buildCommand": "module=$(hugo config mounts | sed -n '/^{/,$p' | jq -er 'select(.path | endswith(\"/hugo-theme-reimu\")).dir') && node \"$module/scripts/build.mjs\"",
+  "build": {
+    "env": {
+      "HUGO_VERSION": "0.172.3"
+    }
+  }
+}

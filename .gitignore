@@ -8,5 +8,8 @@ pnpm-lock.yaml
 .hugo_build.lock
 
 resources/_gen/
+exampleSite/resources/
+exampleSite/public/
+exampleSite/.hugo_build.lock
 
-content/
+/content/
