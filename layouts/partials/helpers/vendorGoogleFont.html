@@ -1,29 +1,29 @@
-{{- $fontDisplay := "&display=swap" -}}
-{{- $fontStyles := ":400,400italic,700,700italic" -}}
+{{- $fontDisplay := "display=swap" -}}
 {{- $fontHost := "https://fonts.googleapis.com" -}}
-
 {{- $basicConfigFontFamilies := (.Site.Params.font.article) | append (.Site.Params.font.code) -}}
 
-{{- $fontFamilies := "" -}}
-{{- range $index, $element := $basicConfigFontFamilies -}}
+{{- $familyParams := slice -}}
+{{- range $element := $basicConfigFontFamilies -}}
   {{- if not $element -}}
     {{- continue -}}
   {{- end -}}
-  {{- $fontFamilies = printf "%s%s%s" $fontFamilies $element $fontStyles -}}
-  {{- if ne (add $index 1) (len $basicConfigFontFamilies) -}}
-    {{- $fontFamilies = printf "%s|" $fontFamilies -}}
-  {{- end -}}
+  {{- $encoded := replace $element " " "+" -}}
+  {{- $familyParams = $familyParams | append (printf "family=%s:wght@400;700" $encoded) -}}
 {{- end -}}
 
+{{- if gt (len $familyParams) 0 -}}
+  {{- $href := printf "%s/css2?%s&%s" $fontHost (delimit $familyParams "&") $fontDisplay -}}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
   rel="preload"
   as="style"
-  href="{{ printf "%s/css?family=%s%s" $fontHost $fontFamilies $fontDisplay }}"
+  href="{{ $href }}"
 />
 <link
   rel="stylesheet"
-  href="{{ printf "%s/css?family=%s%s" $fontHost $fontFamilies $fontDisplay }}"
+  href="{{ $href }}"
   media="print"
   onload="this.media='all'"
 />
+{{- end -}}

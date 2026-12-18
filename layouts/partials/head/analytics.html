@@ -7,3 +7,9 @@
 {{- if .Site.Params.google_analytics -}}
   {{- partial "analytics/google.html" . -}}
 {{- end -}}
+{{- if and (reflect.IsMap .Site.Params.umami) .Site.Params.umami.enable -}}
+  {{- partial "analytics/umami.html" . -}}
+{{- end -}}
+{{- if .Site.Params.cloudflare_analytics -}}
+  {{- partial "analytics/cloudflare.html" . -}}
+{{- end -}}

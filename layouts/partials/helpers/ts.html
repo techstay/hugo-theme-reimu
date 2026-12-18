@@ -1,6 +1,5 @@
 {{- $source := .source -}}
 {{- $temp := .source -}}
-{{- $pjax := .pjax -}}
 {{- $target := .target -}}
 {{- $inline := .inline | default true -}}
 {{- $defer := .defer | default false -}}
@@ -11,8 +10,11 @@
   {{- $ts := . | resources.ExecuteAsTemplate $temp $ctx -}}
   {{- $opts := dict "targetPath" $target -}}
     {{- with $ts | js.Build $opts -}}
+      {{- if and $ctx.Site.Params.service_worker.enable (eq $source "js/main.ts") -}}
+        {{- $ctx.Store.Set $source .RelPermalink -}}
+      {{- end -}}
       {{- if $inline -}}
-      <script src="{{ .RelPermalink }}" {{ if $pjax }}data-pjax{{ end }} {{ if $defer }}defer{{ end }}></script>
+      <script src="{{ .RelPermalink }}" {{ if $defer }}defer{{ end }}></script>
       {{- else -}}
         <!-- {{ .RelPermalink }} -->
       {{- end -}}
@@ -20,9 +22,12 @@
   {{- else -}}
   {{- $ts := . | resources.ExecuteAsTemplate $temp $ctx -}}
     {{- $opts := dict "minify" true "targetPath" $target -}}
-    {{- with $ts | js.Build $opts -}}
+    {{- with $ts | js.Build $opts | fingerprint -}}
+      {{- if and $ctx.Site.Params.service_worker.enable (eq $source "js/main.ts") -}}
+        {{- $ctx.Store.Set $source .RelPermalink -}}
+      {{- end -}}
       {{- if $inline -}}
-      <script src="{{ .RelPermalink }}" integrity="{{- .Data.Integrity }}" crossorigin="anonymous" {{ if $pjax }}data-pjax{{ end }} {{ if $defer }}defer{{ end }}></script>
+      <script src="{{ .RelPermalink }}" integrity="{{- .Data.Integrity }}" crossorigin="anonymous" {{ if $defer }}defer{{ end }}></script>
       {{- else -}} 
          <!-- {{ .RelPermalink }} -->
       {{- end -}}

@@ -5,7 +5,10 @@
   text-align: center;
   color: var(--grey-9);
   overflow: hidden;
-  transition: 0.3s;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s,
+    color 0.3s;
 
   &:hover {
     box-shadow: var(--shadow-card);
@@ -56,6 +59,13 @@
 
     @media #{$mq-mobile} {
       display: inline-block;
+    }
+  }
+
+  [data-theme="dark"] & {
+    .current,
+    a:hover {
+      color: #1a1b1f;
     }
   }
 }

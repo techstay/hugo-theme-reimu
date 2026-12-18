@@ -1,0 +1,16 @@
+{{- $site := . -}}
+{{- $items := slice -}}
+{{- range .Params.menu -}}
+  {{- $item := . -}}
+  {{- if or (not .optional) ($site.GetPage .url) -}}
+    {{- $items = $items | append . -}}
+  {{- else if eq .name "archives" -}}
+    {{- range $site.Params.mainSections -}}
+      {{- if $site.GetPage . -}}
+        {{- $items = $items | append (merge $item (dict "url" (printf "%s/" .))) -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $items -}}

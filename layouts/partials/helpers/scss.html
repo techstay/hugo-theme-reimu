@@ -7,9 +7,12 @@
 {{- $async := .async | default false -}}
 {{- $scss := resources.Get $source -}}
 {{- $scss = $scss | resources.ExecuteAsTemplate $temp $ctx -}}
-{{- $css := $scss | toCSS (dict "targetPath" $target "outputStyle" "expanded") -}}
+{{- $css := $scss | css.Sass (dict "transpiler" "dartsass" "targetPath" $target "outputStyle" "expanded") -}}
 {{- if hugo.IsProduction -}}
   {{- $css = $css | minify | fingerprint -}}
+{{- end -}}
+{{- if and $ctx.Site.Params.service_worker.enable (in (slice "css/main.scss" "css/loader.scss") $source) -}}
+  {{- $ctx.Store.Set $source $css.RelPermalink -}}
 {{- end -}}
 {{- if $permalinkOnly -}}
   {{- if $absolute -}}

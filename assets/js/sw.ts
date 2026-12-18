@@ -1,89 +1,29 @@
-const VERSION = "{{ time.Now.Unix }}";
+const worker = self as unknown as ServiceWorkerGlobalScope;
+const assets: string[] = {{ . | jsonify | safeJS }};
+const prefix = "reimu:" + worker.registration.scope + ":";
+const cacheName = prefix + "{{ sha256 (. | jsonify) }}";
+const absolute = new Set(assets.map(path => new URL(path, worker.location.href).href));
 
-const preCache = [
-  '{{ "images/taichi.png" | relURL }}',
-  '{{ "css/loader.css" | relURL }}',
-  '{{ "css/main.css" | relURL }}',
-  '{{ "js/main.js" | relURL }}',
-  "{{ .Site.Params.banner | relURL }}",
-];
-
-const cacheDomain = [
-  "fonts.googleapis.com",
-  "npm.webcache.cn",
-  "unpkg.com",
-  "fastly.jsdelivr.net",
-  "cdn.jsdelivr.net",
-];
-
-// 安装时预加载必要内容
-self.addEventListener("install", (event: ExtendableEvent) => {
-  console.log(`Service Worker ${VERSION} installing.`);
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(preCache)));
+worker.addEventListener("install", event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
 });
 
-async function cacheRequest(request, options?) {
-  let responseToCache: Response;
-  try {
-    responseToCache = await fetch(request);
-  } catch (e) {
-    responseToCache = await fetch(request, options);
-  }
-  const cache = await caches.open(VERSION);
-  if (!/^https?:$/i.test(new URL(request.url).protocol)) return responseToCache;
-  cache.put(request, responseToCache.clone());
-  return responseToCache;
-}
-
-async function respondRequest(request, options?) {
-  const response = await caches.match(request);
-  if (response) {
-    return response;
-  }
-  return cacheRequest(request, options);
-}
-
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  // 检查请求的域名是否在 CacheDomain 中
-  if (cacheDomain.includes(url.hostname)) {
-    event.respondWith(respondRequest(event.request));
-  } else {
-    // 检查请求是否为 POST 或带有查询参数的 GET 这样可避免错误缓存
-    if (
-      event.request.method === "POST" ||
-      (event.request.method === "GET" && url.search)
-    ) {
-      try {
-        event.respondWith(fetch(event.request));
-      } catch (e) {
-        event.respondWith(fetch(event.request, { mode: "no-cors" }));
-      }
-    } else {
-      event.respondWith(respondRequest(event.request, { mode: "no-cors" }));
-    }
-  }
+worker.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(prefix) && key !== cacheName).map(key => caches.delete(key))
+  )));
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (VERSION !== cacheName) {
-            console.log(`Service Worker: deleting old cache ${cacheName}`);
-            return caches.delete(cacheName);
-          }
-        }),
-      );
-    }),
-  );
-  console.log(`Service Worker ${VERSION} activated.`);
+// Only generated, same-site assets are cache-first. HTML and API requests
+// retain normal network semantics, including redirects and authentication.
+worker.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || !absolute.has(request.url)) return;
+  event.respondWith(caches.open(cacheName).then(async cache =>
+    (await cache.match(request)) || fetch(request)
+  ));
 });
 
-self.addEventListener("message", (event) => {
-  console.log("Service Worker: message received");
-  if (event.data === "skipWaiting") {
-    (self as unknown as ServiceWorkerGlobalScope).skipWaiting();
-  }
+worker.addEventListener("message", event => {
+  if (event.data === "skipWaiting") event.waitUntil(worker.skipWaiting());
 });

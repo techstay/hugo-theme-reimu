@@ -1,4 +1,8 @@
-{{- $covers := hugo.Data.covers -}}
+{{- $covers := (index hugo.Data "covers") -}}
+{{- if not (isset hugo.Data "covers") }}{{ $covers = hugo.Data.reimu_covers }}{{ end -}}
+{{- if not (and $covers (gt (len $covers) 0)) -}}
+	{{- return "" -}}
+{{- end -}}
 {{- /* Maintain a shuffled queue so covers only repeat after a full cycle. */ -}}
 {{- $scratchKey := "helpers/randomCover/queue" -}}
 {{- $queue := .Scratch.Get $scratchKey | default (slice) -}}

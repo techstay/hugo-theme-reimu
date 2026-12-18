@@ -39,15 +39,63 @@
   }
 }
 
-body [data-aos="fade-up"] {
-  transform: translate3d(0, 30px, 0);
+// Hide reveal targets before Motion animates them in (no flash on load).
+html.motion-ready [data-aos]:not([data-motion-done]),
+html.motion-ready .post-categories-wrapper[data-aos]:not([data-motion-done]) .post-categories-wrap,
+html.motion-ready .friend-wrap[data-aos]:not([data-motion-done]) .friend-item-wrap,
+html.motion-ready .archives-wrap[data-aos]:not([data-motion-done]) .archive-article {
+  opacity: 0;
 }
 
-body [data-aos="zoom-in"] {
-  transform: scale(0.8);
+// Prevent CSS transitions from intercepting Motion playback or post-finish inline style cleanup.
+[data-motion-animating="true"] {
+  transition: none !important;
 }
 
-[data-aos^="fade"],
-[data-aos^="zoom"] {
-  transition-property: all !important;
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready [data-aos]:not([data-motion-done]),
+  html.motion-ready .post-categories-wrapper[data-aos]:not([data-motion-done]) .post-categories-wrap,
+  html.motion-ready .friend-wrap[data-aos]:not([data-motion-done]) .friend-item-wrap,
+  html.motion-ready .archives-wrap[data-aos]:not([data-motion-done]) .archive-article {
+    opacity: 1;
+  }
+
+  #header-title {
+    animation: none;
+    opacity: 1;
+    filter: none;
+  }
+
+  .rotate,
+  .loading-taichi.rotate,
+  .sidebar-top-taichi.rotate,
+  .footer-info-sep.rotate {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+// Native View Transitions circular reveal for light/dark theme switching.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }

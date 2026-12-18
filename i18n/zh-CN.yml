@@ -83,3 +83,43 @@ heat_map_card:
   no_articles: 没有文章
   words: 字
   total_articles: 共 $1 篇文章，$2 字
+
+dark_mode:
+  dark: 深色模式（点击切换为跟随系统）
+  light: 浅色模式（点击切换为深色）
+  auto: 跟随系统（点击切换为浅色）
+
+carousel:
+  prev: 上一个分类
+  next: 下一个分类
+  pages: 分类分页
+  item: 分类
+
+diagram:
+  zoom_in: 放大
+  zoom_out: 缩小
+  reset: 重置缩放
+
+code:
+  copy: 复制代码
+  expand: 展开或折叠代码
+
+media:
+  douban_movie: 豆瓣电影
+  douban_book: 豆瓣读书
+  douban_music: 豆瓣音乐
+  douban_ratings: 人评价
+  bgm_book: Bangumi 书籍
+  bgm_anime: Bangumi 动画
+  bgm_music: Bangumi 音乐
+  bgm_game: Bangumi 游戏
+  bgm_real: Bangumi 三次元
+  bgm_ratings: 人评分
+  tmdb_movie: TMDB 电影
+  tmdb_tv: TMDB 剧集
+  tmdb_ratings: 人评分
+  steam_reviews: 篇
+  gamescore_user: 玩家评分
+  music_play_pause: 播放或暂停
+  music_progress: 播放进度
+  music_external: 在 Apple Music 中查看

@@ -1,0 +1,2 @@
+{{- $opts := merge (dict "noClasses" false "lineNos" true "lineNumbersInTable" true "guessSyntax" true) .Options -}}
+{{- (transform.HighlightCodeBlock . $opts).Wrapped -}}

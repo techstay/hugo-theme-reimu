@@ -1,0 +1,12 @@
+{{- define "paginate" -}}
+  {{- $pages := .Paginate .RegularPagesRecursive -}}
+{{- end -}}
+{{- define "main" -}}
+  {{- if and (eq .Paginator.PageNumber 1) .Content -}}
+    <div class="archives-wrap">{{ .Content }}</div>
+  {{- end -}}
+  {{- range $index, $page := .Paginator.Pages -}}
+    {{- partial "post.html" (dict "index" $index "ctx" . "page" $page) -}}
+  {{- end -}}
+  {{- partial "pagination.html" . -}}
+{{- end -}}

@@ -1,17 +1,15 @@
 {{- $params := .Site.Params -}}
 
 {{- $commentSystems := dict 
-  "valine" (cond (and $params.valine.enable $params.valine.appId $params.valine.appKey) true false)
   "waline" (cond (and $params.waline.enable $params.waline.serverURL) true false)
   "twikoo" (cond (and $params.twikoo.enable $params.twikoo.envId) true false)
-  "gitalk" (cond (and $params.gitalk.enable $params.gitalk.clientID $params.gitalk.clientSecret) true false)
   "giscus" (cond $params.giscus.enable true false)
   "disqus" (cond (and $params.disqus.enable $params.disqus.shortname) true false)
   "utterances" (cond (and $params.utterances.enable $params.utterances.repo) true false)
   "beaudar" (cond (and $params.beaudar.enable $params.beaudar.repo) true false)
 -}}
 
-{{- $commentSystemOrder := slice "valine" "waline" "twikoo" "gitalk" "giscus" "utterances" "beaudar" "disqus" -}}
+{{- $commentSystemOrder := slice "waline" "twikoo" "giscus" "utterances" "beaudar" "disqus" -}}
 
 {{- $activeSystems := slice -}}
 {{- range $key := $commentSystemOrder -}}
@@ -54,8 +52,7 @@
   {{- range $name := $commentSystemOrder -}}
     {{- $enabled := index $commentSystems $name -}}
     {{- if and $enabled (ne $name "disqus") -}}
-    <div class="comment {{ $name }}-comment" data-aos="{{ $params.animation.options.article.whole }}"
-     {{ if eq $name "gitalk" }}id="gitalk-comment"{{ end }}>
+    <div class="comment {{ $name }}-comment" data-aos="{{ $params.animation.options.article.whole }}">
     </div>
     {{- else if and $enabled (eq $name "disqus") -}}
     <div class="comment disqus-comment" data-aos="{{ $params.animation.options.article.whole }}">

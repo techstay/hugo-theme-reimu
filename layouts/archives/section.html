@@ -1,4 +1,4 @@
-{{- define "main" -}}
+{{- define "paginate" -}}
   {{- $sort_config := .Site.Params.sort_order.archive -}}
   {{- $posts := where .Page.Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
   {{- if eq $sort_config "weight" -}}
@@ -21,6 +21,10 @@
     {{- $paginator = .Paginate $posts -}}
   {{- end -}}
   
+{{- end -}}
+{{- define "main" -}}
+  {{- $sort_config := .Site.Params.sort_order.archive -}}
+  {{- $paginator := .Paginator -}}
   {{- $sortedPages := $paginator.Pages.GroupByDate .Site.Params.yearFormat "desc" -}}
   {{- if eq $sort_config "weight" -}}
     {{- $sortedPages = $paginator.Pages.ByWeight -}}
@@ -41,6 +45,11 @@
       {{- end -}}
     {{- else -}}
       {{- partialCached "archives.html" . -}}
+    {{- end -}}
+    {{- if and (eq .Paginator.PageNumber 1) .Content -}}
+      <div class="archives-wrap" style="padding-top: 8px; padding-bottom: 8px;">
+        {{- .Content -}}
+      </div>
     {{- end -}}
     {{- partial "list.html" (dict "paginator" $sortedPages "ctx" .) -}}
   </div>

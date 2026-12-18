@@ -8,7 +8,9 @@
 
 {{- /* 确定页面上下文 */ -}}
 {{- $pctx := . }}
-{{- if .IsHome }}{{ $pctx = .Site }}{{ end }}
+{{- if or .IsHome (eq .Kind "taxonomy") (and .IsSection (eq .Type "archives")) }}
+  {{- $pctx = .Site }}
+{{- end }}
 {{- $pages := $pctx.RegularPages }}
 {{- $mainSections := .Site.MainSections }}
 {{- $pages = where $pages "Section" "in" $mainSections }}
@@ -26,7 +28,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ .Site.Title }}{{ end }}</title>
-    <link>{{ .Permalink }}</link>
+    <link>{{ (.OutputFormats.Get "HTML").Permalink }}</link>
     <description>Recent content from {{ .Site.Title }}</description>
     <generator>Hugo</generator>
     <language>{{ site.Language.Locale }}</language>
@@ -35,7 +37,7 @@
     <webMaster>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</webMaster>
     {{ end }}
     <copyright>{{ $copyright }}</copyright>
-    {{ if not .Date.IsZero }}
+    {{ if gt (len $pages) 0 }}
     <lastBuildDate>{{ (index $pages 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
     {{ end }}
     {{ with .OutputFormats.Get "RSS" }}
@@ -66,9 +68,9 @@
       <description>
         {{ $articleHeader | safeHTML }}
         {{ if $showFullContent }}
-          {{ .Content | safeHTML }}
+          {{ replace .Content "]]>" "]]]]><![CDATA[>" | safeHTML }}
         {{ else }}
-          {{ .Summary | safeHTML }}
+          {{ replace .Summary "]]>" "]]]]><![CDATA[>" | safeHTML }}
         {{ end }}
         {{ $articleFooter | safeHTML }}
       </description>

@@ -11,21 +11,24 @@
   {{- end -}}
   {{- if $articleCopyright.content.link -}}
     <p>
-      <strong><span class="icon-link icon"></span>{{ i18n "article_copyright.permalink" }}</strong><a href="{{ $permalink }}">{{ $permalink }}</a>
+      <strong><span class="icon-link icon"></span>{{ i18n "article_copyright.permalink" }}</strong><a href="{{ $permalink }}">{{ $permalink | urls.PathUnescape }}</a>
     </p>
   {{- end -}}
   {{- if $articleCopyright.content.title -}}
     <p><strong><span class="icon-pencil icon"></span>{{ i18n "article_copyright.title" }}</strong>{{ .Title }}</p>
   {{- end -}}
-  {{- if $articleCopyright.content.date -}}
+  {{- if and $articleCopyright.content.date (not .Date.IsZero) -}}
     <p><strong><span class="icon-calendar icon"></span>{{ i18n "article_copyright.date" }}</strong>{{ $date }}</p>
   {{- end -}}
-  {{- if $articleCopyright.content.updated -}}
+  {{- if and $articleCopyright.content.updated (not .Lastmod.IsZero) -}}
     <p><strong><span class="icon-calendar icon"></span>{{ i18n "article_copyright.updated" }}</strong>{{ $updated }}</p>
   {{- end -}}
   {{- if $articleCopyright.content.license -}}
+    {{- $langKey := lower .Site.Language.Locale -}}
+    {{- $deedMap := dict "zh-cn" "deed.zh-hans" "zh-tw" "deed.zh-hant" "ja" "deed.ja" "pt-br" "deed.pt-br" "en" "deed.en" -}}
+    {{- $deed := index $deedMap $langKey | default "deed.en" -}}
     <p>
-      {{ $licenseDom := printf "<a href=\"https://creativecommons.org/licenses/%s/4.0/deed.zh\" rel=\"noopener nofollow noreferrer\" target=\"_blank\"><span class=\"icon-creative-commons\"></span>%s</a>" $articleCopyright.content.license_type ($articleCopyright.content.license_type | upper) }}
+      {{ $licenseDom := printf "<a href=\"https://creativecommons.org/licenses/%s/4.0/%s\" rel=\"noopener nofollow noreferrer\" target=\"_blank\"><span class=\"icon-creative-commons\"></span>%s</a>" $articleCopyright.content.license_type $deed ($articleCopyright.content.license_type | upper) }}
       <strong><span class="icon-copyright icon"></span>{{ i18n "article_copyright.license" }}</strong>
       {{ i18n "article_copyright.license_content" $licenseDom | safeHTML }}
     </p>

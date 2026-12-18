@@ -163,20 +163,20 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   content: "\e630";
 }
 
-@if index($social-keys, "github") or $triangle-badge-icon == "github" {
+@if list.index($social-keys, "github") or $triangle-badge-icon == "github" {
   .icon-github:before {
     content: "\e619";
   }
 }
 
-@if index($social-keys, "google") or $triangle-badge-icon == "google" {
+@if list.index($social-keys, "google") or $triangle-badge-icon == "google" {
   .icon-google:before {
     content: "\e611";
   }
 }
 
-@if index($social-keys, "facebook") or
-  index($share-keys, "facebook") or
+@if list.index($social-keys, "facebook") or
+  list.index($share-keys, "facebook") or
   $triangle-badge-icon ==
   "facebook"
 {
@@ -185,8 +185,8 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "twitter") or
-  index($share-keys, "twitter") or
+@if list.index($social-keys, "twitter") or
+  list.index($share-keys, "twitter") or
   $triangle-badge-icon ==
   "twitter"
 {
@@ -195,8 +195,8 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "bluesky") or
-  index($share-keys, "bluesky") or
+@if list.index($social-keys, "bluesky") or
+  list.index($share-keys, "bluesky") or
   $triangle-badge-icon ==
   "bluesky"
 {
@@ -205,14 +205,14 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "instagram") or $triangle-badge-icon == "instagram" {
+@if list.index($social-keys, "instagram") or $triangle-badge-icon == "instagram" {
   .icon-instagram:before {
     content: "\e615";
   }
 }
 
-@if index($social-keys, "linkedin") or
-  index($share-keys, "linkedin") or
+@if list.index($social-keys, "linkedin") or
+  list.index($share-keys, "linkedin") or
   $triangle-badge-icon ==
   "linkedin"
 {
@@ -221,50 +221,50 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "pinterest") or $triangle-badge-icon == "pinterest" {
+@if list.index($social-keys, "pinterest") or $triangle-badge-icon == "pinterest" {
   .icon-pinterest:before {
     content: "\e61a";
   }
 }
 
-@if index($social-keys, "youtube") or $triangle-badge-icon == "youtube" {
+@if list.index($social-keys, "youtube") or $triangle-badge-icon == "youtube" {
   .icon-youtube:before {
     content: "\e62d";
   }
 }
 
-@if index($social-keys, "vimeo") or $triangle-badge-icon == "vimeo" {
+@if list.index($social-keys, "vimeo") or $triangle-badge-icon == "vimeo" {
   .icon-vimeo:before {
     content: "\e629";
   }
 }
 
-@if index($social-keys, "flickr") or $triangle-badge-icon == "flickr" {
+@if list.index($social-keys, "flickr") or $triangle-badge-icon == "flickr" {
   .icon-flickr:before {
     content: "\e612";
   }
 }
 
-@if index($social-keys, "dribbble") or $triangle-badge-icon == "dribbble" {
+@if list.index($social-keys, "dribbble") or $triangle-badge-icon == "dribbble" {
   .icon-dribbble:before {
     content: "\e610";
   }
 }
 
-@if index($social-keys, "behance") or $triangle-badge-icon == "behance" {
+@if list.index($social-keys, "behance") or $triangle-badge-icon == "behance" {
   .icon-behance:before {
     content: "\e602";
   }
 }
 
-@if index($social-keys, "bilibili") or $triangle-badge-icon == "bilibili" {
+@if list.index($social-keys, "bilibili") or $triangle-badge-icon == "bilibili" {
   .icon-bilibili:before {
     content: "\e603";
   }
 }
 
-@if index($social-keys, "weibo") or
-  index($share-keys, "weibo") or
+@if list.index($social-keys, "weibo") or
+  list.index($share-keys, "weibo") or
   $triangle-badge-icon ==
   "weibo"
 {
@@ -273,14 +273,14 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "zhihu") or $triangle-badge-icon == "zhihu" {
+@if list.index($social-keys, "zhihu") or $triangle-badge-icon == "zhihu" {
   .icon-zhihu:before {
     content: "\e62e";
   }
 }
 
-@if index($social-keys, "reddit") or
-  index($share-keys, "reddit") or
+@if list.index($social-keys, "reddit") or
+  list.index($share-keys, "reddit") or
   $triangle-badge-icon ==
   "reddit"
 {
@@ -289,31 +289,31 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "tumblr") or $triangle-badge-icon == "tumblr" {
+@if list.index($social-keys, "tumblr") or $triangle-badge-icon == "tumblr" {
   .icon-tumblr:before {
     content: "\e625";
   }
 }
 
-@if index($social-keys, "medium") or $triangle-badge-icon == "medium" {
+@if list.index($social-keys, "medium") or $triangle-badge-icon == "medium" {
   .icon-medium:before {
     content: "\e616";
   }
 }
 
-@if index($social-keys, "deviantart") or $triangle-badge-icon == "deviantart" {
+@if list.index($social-keys, "deviantart") or $triangle-badge-icon == "deviantart" {
   .icon-deviantart:before {
     content: "\e60b";
   }
 }
 
-@if index($social-keys, "mastodon") or $triangle-badge-icon == "mastodon" {
+@if list.index($social-keys, "mastodon") or $triangle-badge-icon == "mastodon" {
   .icon-mastodon:before {
     content: "\e64c";
   }
 }
 
-@if index($social-keys, "stackoverflow") or
+@if list.index($social-keys, "stackoverflow") or
   $triangle-badge-icon ==
   "stackoverflow"
 {
@@ -322,37 +322,37 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
-@if index($social-keys, "keybase") or $triangle-badge-icon == "keybase" {
+@if list.index($social-keys, "keybase") or $triangle-badge-icon == "keybase" {
   .icon-keybase:before {
     content: "\e61e";
   }
 }
 
-@if index($social-keys, "telegram") or $triangle-badge-icon == "telegram" {
+@if list.index($social-keys, "telegram") or $triangle-badge-icon == "telegram" {
   .icon-telegram:before {
     content: "\e623";
   }
 }
 
-@if index($social-keys, "discord") or $triangle-badge-icon == "discord" {
+@if list.index($social-keys, "discord") or $triangle-badge-icon == "discord" {
   .icon-discord:before {
     content: "\e60d";
   }
 }
 
-@if index($social-keys, "steam") or $triangle-badge-icon == "steam" {
+@if list.index($social-keys, "steam") or $triangle-badge-icon == "steam" {
   .icon-steam:before {
     content: "\e624";
   }
 }
 
-@if index($social-keys, "email") or $triangle-badge-icon == "email" {
+@if list.index($social-keys, "email") or $triangle-badge-icon == "email" {
   .icon-email:before {
     content: "\e63c";
   }
 }
 
-@if index($social-keys, "tiktok") or $triangle-badge-icon == "tiktok" {
+@if list.index($social-keys, "tiktok") or $triangle-badge-icon == "tiktok" {
   .icon-tiktok:before {
     content: "\e64a";
   }
@@ -393,14 +393,14 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   content: "\e62b";
 }
 
-@if index($share-keys, "weixin") or index($social-keys, "weixin") or $triangle-badge-icon == "weixin" {
+@if list.index($share-keys, "weixin") or list.index($social-keys, "weixin") or $triangle-badge-icon == "weixin" {
   .icon-weixin:before {
     font-family: $font-icon;
     content: "\e640";
   }
 }
 
-@if index($share-keys, "qq") or index($social-keys, "qq") or $triangle-badge-icon == "qq" {
+@if list.index($share-keys, "qq") or list.index($social-keys, "qq") or $triangle-badge-icon == "qq" {
   .icon-qq:before {
     font-family: $font-icon;
     content: "\e63e";

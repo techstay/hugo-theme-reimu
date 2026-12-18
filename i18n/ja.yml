@@ -83,3 +83,43 @@ heat_map_card:
   no_articles: 記事がありません
   words: 文字
   total_articles: "$1 記事, $2 文字"
+
+dark_mode:
+  dark: ダークモード（クリックでシステム設定に従う）
+  light: ライトモード（クリックでダークモード）
+  auto: システム設定に従う（クリックでライトモード）
+
+carousel:
+  prev: 前のカテゴリー
+  next: 次のカテゴリー
+  pages: カテゴリーページ
+  item: カテゴリー
+
+diagram:
+  zoom_in: 拡大
+  zoom_out: 縮小
+  reset: リセット
+
+code:
+  copy: コードをコピー
+  expand: コードブロックを開閉
+
+media:
+  douban_movie: Douban 映画
+  douban_book: Douban 書籍
+  douban_music: Douban 音楽
+  douban_ratings: 件の評価
+  bgm_book: Bangumi 書籍
+  bgm_anime: Bangumi アニメ
+  bgm_music: Bangumi 音楽
+  bgm_game: Bangumi ゲーム
+  bgm_real: Bangumi 実写
+  bgm_ratings: 件の評価
+  tmdb_movie: TMDB 映画
+  tmdb_tv: TMDB ドラマ
+  tmdb_ratings: 件の評価
+  steam_reviews: 件
+  gamescore_user: ユーザースコア
+  music_play_pause: 再生または一時停止
+  music_progress: 再生位置
+  music_external: Apple Music で見る

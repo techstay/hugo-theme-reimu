@@ -1,0 +1,5 @@
+{{- $page := . -}}
+{{- if or (eq .Kind "taxonomy") (and .IsSection (eq .Type "archives")) -}}
+  {{- $page = .Site.Home -}}
+{{- end -}}
+{{- return ($page.OutputFormats.Get "RSS") -}}

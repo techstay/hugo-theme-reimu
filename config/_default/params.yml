@@ -9,12 +9,15 @@ menu:
     url: ""
     icon: # default use taichi icon, you can use a hexadecimal representation of fontawesome or icon_font, like 'f0c1'
   - name: archives
+    optional: true
     url: "archives"
     icon:
   - name: about
+    optional: true
     url: "about"
     icon:
   - name: friend
+    optional: true
     url: "friend"
     icon:
 
@@ -22,7 +25,7 @@ menu:
 friends:
   shuffle: false  # whether to shuffle the friend links
 
-mainSections: ["post"]
+mainSections: ["post", "posts"]
 # 年，月，日及时间的格式化样式
 # Format style for year,month,date & time
 yearFormat: "2006"
@@ -69,6 +72,14 @@ banner_srcset:
       media: "(min-width: 800px)"
 
 avatar: "avatar.webp"
+favicon: "favicon.ico"
+apple_touch_icon: # e.g. "apple-touch-icon.png"
+
+# Site verification meta tags (leave empty to disable)
+verification:
+  google:
+  bing:
+  baidu:
 
 # Control the display of the post cover
 # If not set, the banner image will be displayed by default
@@ -87,7 +98,6 @@ open_graph:
     #twitter_id: <twitter:creator>
     #twitter_site: <twitter:site>
     #twitter_image: <twitter:image>
-    #google_plus: <g+:profile_link>
     #fb_admins: <fb:admin_id>
     #fb_app_id: <fb:app_id>
 
@@ -109,7 +119,8 @@ footer:
   since: 2020 # 2020-current year
   powered: true
   count: true
-  busuanzi: true
+  vercount: true
+  busuanzi: false
   icon:
     url: "../images/taichi.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
@@ -120,13 +131,14 @@ footer:
 sidebar:
   position: right
   menu: true  # whether to show the sidebar menu button, ignored on mobile devices
+  sticky: true  # keep sidebar widget sticky on home/list pages while scrolling
+  widget_layout: tabs  # tabs | stack
   article:
     show_common: true # whether to show common sidebar, ignored on mobile devices
 
 social:
   # email: mailto:xxx@gmail.com
   # github: https://github.com/yourname
-  # google: https://plus.google.com/yourname
   # twitter: https://twitter.com/yourname
   # bluesky: https://bsky.app/profile/yourname
   # facebook: https://www.facebook.com/yourname
@@ -278,6 +290,14 @@ dark_mode:
 baidu_analytics: false
 google_analytics: false
 clarity: false
+# https://umami.is/
+umami:
+  enable: false
+  src: # e.g. "https://cloud.umami.is/script.js"
+  website_id:
+  domains: # optional comma-separated domains
+# https://www.cloudflare.com/web-analytics/
+cloudflare_analytics: false # Cloudflare Web Analytics token string or { enable: true, token: "..." }
 
 ########################################
 # Markdown Display
@@ -370,7 +390,7 @@ anchor:
 # global control of the comment system
 # you can use multiple comment systems at the same time
 # load order: localStorage(user manually selects) -> default
-# -> valine -> waline -> twikoo -> gitalk -> giscus -> utterances -> beaudar -> disqus
+# -> waline -> twikoo -> giscus -> utterances -> beaudar -> disqus
 comment:
   # comment system title
   title:
@@ -381,36 +401,14 @@ comment:
     pt-BR: Deixe um comentário
   default: waline # default comment system, when you enable multiple comment systems
 
-# valine comment system. https://valine.js.org
-# version 1.5.1
-# notify and verify have been deprecated
-valine:
-  enable: false # if you want to use valine,please set this value is true
-  appId: # leancloud application app id
-  appKey: # leancloud application app key
-  pageSize: 10 # comment list page size
-  avatar: mp # gravatar style https://valine.js.org/#/avatar
-  # lang: zh-cn # deprecated, use html.lang instead
-  placeholder: Just go go # valine comment input placeholder(like: Please leave your footprints )
-  guest_info: nick,mail,link #valine comment header info
-  recordIP: true # whether to record the IP address of the commenters
-  highlight: true # whether to highlight the code blocks
-  visitor: false # whether to display the number of visitors
-  serverURLs: # leancloud server url
-
 # https://waline.js.org/
 waline:
   enable: false
   serverURL:
   # lang: zh-CN # deprecated, use html.lang instead
   locale: {} # https://waline.js.org/guide/features/i18n.html#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%AF%AD%E8%A8%80
-  emoji:
-    - https://unpkg.com/@waline/emojis@1.2.0/weibo
-    - https://unpkg.com/@waline/emojis@1.2.0/alus
-    - https://unpkg.com/@waline/emojis@1.2.0/bilibili
-    - https://unpkg.com/@waline/emojis@1.2.0/qq
-    - https://unpkg.com/@waline/emojis@1.2.0/tieba
-    - https://unpkg.com/@waline/emojis@1.2.0/tw-emoji
+  emoji_base: https://cdn.jsdelivr.net/npm/@waline/emojis@1.4.0
+  emoji: [weibo, alus, bilibili, qq, tieba, tw-emoji]
   meta:
     - nick
     - mail
@@ -421,22 +419,15 @@ waline:
   wordLimit: 0
   pageSize: 10
   pageview: true
+  # reaction: true # enable article reactions
+  # search: false # disable GIF search
+  # imageUploader: false # disable image upload
 
 # https://twikoo.js.org
 twikoo:
   enable: false
   envId: # 腾讯云环境填 envId；Vercel 环境填地址（https://xxx.vercel.app）
   region:
-
-# https://github.com/gitalk/gitalk/blob/master/readme-cn.md
-gitalk:
-  enable: false
-  clientID:
-  clientSecret:
-  repo:
-  owner:
-  admin:
-  md5: false
 
 # https://giscus.app/zh-CN
 giscus:
@@ -482,8 +473,15 @@ beaudar:
   loading: # true/false, jump to official website when clicking the loading icon, default is true
 
 ########################################
-# Search
+# Ads and search
 ########################################
+
+adsense:
+  enable: false
+  client: ""
+
+local_search:
+  enable: true
 
 algolia_search:
   enable: false
@@ -508,7 +506,7 @@ preloader:
   icon: # default use inline svg for fast speed, you can use a image url, like '/images/taichi.png'
   rotate: true # whether to rotate the icon
 
-# see https://github.com/D-Sketon/aos.js
+# Powered by Motion (https://motion.dev)
 animation:
   enable: true
   options:
@@ -640,11 +638,22 @@ share:
 # show categories card on home page
 home_categories:
   enable: false
+  carousel_style: coverflow # coverflow | cube
+  autoplay: true # whether to autoplay the 3D category carousel
+  interval: 4500 # autoplay interval in milliseconds
   content:
     - categories: # string (single-layer category) or array (multi-layer category)
       cover: # empty means random cover
     - categories:
       cover:
+
+# Image lightbox (PhotoSwipe)
+lightbox:
+  enable: true
+
+# Native CSS CJK-Latin auto spacing (text-autospace)
+autospace:
+  enable: true
 
 ########################################
 # Experimental features
@@ -660,22 +669,12 @@ injector:
   sidebar_begin: # Inject code snippet right after <aside>
   sidebar_end: # Inject code snippet right before </aside>
 
-# Experimental, may have a lot of bugs, open with caution!
-pjax:
-  enable: false
+navigation:
+  transitions: true
 
-# Experimental
-# https://github.com/GoogleChromeLabs/quicklink
+# Native speculation rules for same-origin navigation.
 quicklink:
   enable: false
-  # The `requestIdleCallback` timeout, in milliseconds.
-  timeout: 3000
-  # Whether or not the URLs within the options.el container should be treated as high priority.
-  # When true, quicklink will attempt to use the fetch() API if supported (rather than link[rel=prefetch]).
-  priority: true
-  # Determine if a URL should be prefetched.
-  # Only support string
-  ignores: []
 
 # Experimental
 service_worker:
@@ -685,54 +684,24 @@ service_worker:
 live2d:
   enable: false
   position: left # left or right
+  disable_on_mobile: true
+  # Available model_id values (from live2d.fghrsh.net/api):
+  #   1 - Pio (Potion-Maker/Pio)
+  #   2 - Tia (Potion-Maker/Tia)
+  #   3 - 22 (bilibili-live/22)
+  #   4 - 33 (bilibili-live/33)
+  #   5 - Shizuku (ShizukuTalk/shizuku-48)
+  #   6 - Neptune (HyperdimensionNeptunia/neptune_classic)
+  #   7 - Murakumo (KantaiCollection/murakumo)
+  model_id: 5
+  model_textures_id: 1
+  force_default_config: false # true to override previously cached localStorage modelId
 
 # Experimental
 live2d_widgets:
   enable: false
   position: left # left or right
-
-# https://github.com/CodeByZach/pace
-pace:
-  enable: true
-
-# Experimental
-# Please turn on pjax to use this feature
-player:
-  disable_on_mobile: false
-  position: before_sidebar # before_sidebar | after_sidebar | after_widget
-  # if you enable meting, you must enable aplayer first
-  aplayer:
-    # https://github.com/DIYgod/APlayer
-    enable: false
-    options:
-      audio: []
-      fixed: true
-      autoplay:
-      loop:
-      order:
-      preload:
-      volume:
-      mutex:
-      listFolded:
-      lrcType:
-  meting:
-    # https://github.com/metowolf/MetingJS
-    # if you want to use meting, please enable aplayer first
-    enable: false
-    meting_api: # custom api
-    options:
-      id: 2265921590
-      server: netease
-      type: playlist
-      auto:
-
-########################################
-# pangu.js
-########################################
-
-pangu:
-  # more information: https://github.com/vinta/pangu.js 
-  enable: false  # enable pangu.js to add space between Chinese and English
+  disable_on_mobile: true
 
 ########################################
 # Theme
@@ -741,7 +710,6 @@ pangu:
 # experimental, may have a lot of bugs, open with caution!
 # A dynamic color generation tool based on Google's Material You design guidelines, capable of extracting primary colors from any image and generating complete light and dark color schemes.
 material_theme:
-  # more information: https://github.com/2061360308/material-theme
   # notice: when you enable this feature, all the covers will be automatically added "crossorigin" attribute to support the dynamic color scheme
   # so make sure your custom covers will not be blocked by the browser's CORS policy
   enable: false # enable material_theme to generate dynamic color schemes based on the banner image

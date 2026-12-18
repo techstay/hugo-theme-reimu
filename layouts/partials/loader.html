@@ -28,7 +28,6 @@
       <div class="loading-word">{{ $realText }}</div>
     </div>
   </div>
-  </div>
   <script>
     var time = null;
     var loaderEl = document.getElementById('loader');
@@ -38,7 +37,8 @@
     }
     var hideLoader = () => {
       document.body.style.overflow = 'auto';
-      loader.classList.add('loading');
+      loaderEl.classList.add('loading');
+      window.dispatchEvent(new CustomEvent('reimu:loader:hidden'));
     };
 
     var endLoading = () => {

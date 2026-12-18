@@ -1,0 +1,17 @@
+{{- $records := slice -}}
+{{- range where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
+  {{- if not .Params.excludeFromSearch -}}
+    {{- $plain := replaceRE "\\s+" " " .Plain | strings.TrimSpace -}}
+    {{- $records = $records | append (dict
+      "objectID" (sha1 .RelPermalink)
+      "permalink" .RelPermalink
+      "title" .Title
+      "content" ($plain | truncate 2500 | string)
+      "categories" (.Params.categories | default (slice))
+      "tags" (.Params.tags | default (slice))
+      "date" (.Date.Format $.Site.Params.timeFormat)
+      "updated" (.Lastmod.Format $.Site.Params.timeFormat)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $records | jsonify -}}

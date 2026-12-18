@@ -1,7 +1,7 @@
 {{- $params := .Site.Params -}}
 <div id="header-nav">
   <nav id="main-nav" aria-label="Primary navigation">
-    {{- range .Site.Params.menu -}}
+    {{- range (partial "helpers/menu.html" .Site) -}}
       <a class="main-nav-link-wrap" href="{{ .url | relLangURL }}">
         {{- if ne .icon false -}}
           <div class='main-nav-icon icon {{ if or (and (eq .icon "e62b") ($params.icon_font)) (and (eq .icon "f6ad") (not $params.icon_font)) (not .icon) }}rotate{{ end }}'>
@@ -23,14 +23,14 @@
         <span class="main-nav-link">{{ i18n .name }}</span>
       </a>
     {{- end -}}
-    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button" tabindex="0"></a>
   </nav>
   <nav id="sub-nav" aria-label="Secondary navigation">
-    {{- with .OutputFormats.Get "rss" -}}
+    {{- with partial "helpers/feed.html" .Page -}}
       <a id="nav-rss-link" class="nav-icon" href="{{ .Permalink | relURL }}" title="{{ i18n "rss_feed" }}" aria-label="{{ i18n "rss_feed" }}" target="_blank"></a>
     {{- end -}}
-    {{- if .Site.Params.algolia_search.enable -}}
-      <a id="nav-search-btn" class="nav-icon popup-trigger" title="{{ i18n "search" }}" aria-label="{{ i18n "search" }}"></a>
+    {{- if or .Site.Params.algolia_search.enable .Site.Params.local_search.enable -}}
+      <a href="#reimu-search-input" id="nav-search-btn" class="nav-icon popup-trigger" title="{{ i18n "search" }}" aria-label="{{ i18n "search" }}"></a>
     {{- end -}}
   </nav>
   {{- if and hugo.IsMultilingual (ne "404" .Type) -}}
@@ -55,51 +55,54 @@
         </ul>
       </div>
       <script>
-        var selectSelected = document.getElementById("select-selected");
-        var selectedLang = document.getElementById("selected-lang");
-        var selectItems = document.getElementById("select-items");
-        var selectOptions = selectItems.querySelectorAll("li");
+        (() => {
+          const selectSelected = document.getElementById("select-selected");
+          const selectedLang = document.getElementById("selected-lang");
+          const selectItems = document.getElementById("select-items");
+          if (!selectSelected || !selectedLang || !selectItems) return;
+          const selectOptions = selectItems.querySelectorAll("li");
 
-        selectSelected.addEventListener("click", () => {
-          selectItems.classList.toggle("show");
-          var expanded = selectSelected.getAttribute("aria-expanded") === "true";
-          selectSelected.setAttribute("aria-expanded", (!expanded).toString());
-        });
-
-        selectOptions.forEach((item) => {
-          item.addEventListener("click", () => {
-            const langMap = {};
-            {{- with .Translations -}}
-              {{- range . -}}
-              langMap['{{ .Language.Lang }}'] = '{{ .RelPermalink }}'; 
-              {{- end -}}
-            {{- end -}}
-            selectedLang.textContent = item.textContent;
-            selectItems.classList.remove("show");
-            selectOptions.forEach((option) => {
-              option.classList.remove("selected");
-            });
-            item.classList.add("selected");
-            if (item.dataset.value === '{{ $.Language.Lang }}') {
-              return;
-            }
-            if (!langMap[item.dataset.value]) {
-              _$("#lang-tooltip").style.opacity = "1";
-              setTimeout(() => {
-                _$("#lang-tooltip").style.opacity = "0";
-              }, 1000);
-              return;
-            }
-            window.location = langMap[item.dataset.value];
+          selectSelected.addEventListener("click", () => {
+            selectItems.classList.toggle("show");
+            const expanded = selectSelected.getAttribute("aria-expanded") === "true";
+            selectSelected.setAttribute("aria-expanded", (!expanded).toString());
           });
-        });
 
-        document.addEventListener("click", (event) => {
-          if (!event.target.closest(".custom-dropdown")) {
-            selectItems.classList.remove("show");
-            selectSelected.setAttribute("aria-expanded", "false");
-          }
-        });
+          selectOptions.forEach((item) => {
+            item.addEventListener("click", () => {
+              const langMap = {};
+              {{- with .Translations -}}
+                {{- range . -}}
+                langMap['{{ .Language.Lang }}'] = '{{ .RelPermalink }}'; 
+                {{- end -}}
+              {{- end -}}
+              selectedLang.textContent = item.textContent;
+              selectItems.classList.remove("show");
+              selectOptions.forEach((option) => {
+                option.classList.remove("selected");
+              });
+              item.classList.add("selected");
+              if (item.dataset.value === '{{ $.Language.Lang }}') {
+                return;
+              }
+              if (!langMap[item.dataset.value]) {
+                _$("#lang-tooltip").style.opacity = "1";
+                setTimeout(() => {
+                  _$("#lang-tooltip").style.opacity = "0";
+                }, 1000);
+                return;
+              }
+              window.location = langMap[item.dataset.value];
+            });
+          });
+
+          document.addEventListener("click", (event) => {
+            if (!event.target.closest(".custom-dropdown")) {
+              selectItems.classList.remove("show");
+              selectSelected.setAttribute("aria-expanded", "false");
+            }
+          });
+        })();
       </script>
     </nav>
   {{- end -}}
@@ -111,69 +114,57 @@
 </div>
 <header id="header" aria-label="Site header">
   {{- $headerImage := .Params.banner | default .Params.cover -}}
+  {{- $randomBanners := .Site.Params.random_banners -}}
   {{- if and $headerImage (strings.HasPrefix $headerImage "rgb") -}}
-    <picture></picture>
-    <img style="position: absolute;top: 0;left: 0;width: 100%;height: 180%;z-index: -2;display: block;background: {{ $headerImage | safeCSS }};mask: linear-gradient(to top, transparent, #fff 50%);"></img>
+    <img style="position: absolute;top: 0;left: 0;width: 100%;height: 180%;z-index: -2;display: block;background: {{ $headerImage | safeCSS }};mask: linear-gradient(to top, transparent, #fff 50%);" alt="">
   {{- else if $headerImage -}}
-    <picture></picture>
-    <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ $headerImage | relURL }}" alt="{{ .Title }}">
-  {{- else if or (eq .Params.banner false) (eq .Params.cover false) -}}
-    <picture></picture>
-    <img style="visibility:hidden"></img>
-  {{- else -}}
-    {{- if in .Site.Params.mainSections .Type -}}
-      {{- if and .Site.Params.cover (strings.HasPrefix .Site.Params.cover "rgb") -}}
-        <picture></picture>
-        <img style="position: absolute;top: 0;left: 0;width: 100%;height: 180%;z-index: -2;display: block;background: {{ .Site.Params.cover | safeCSS }};mask: linear-gradient(to top, transparent, #fff 50%);"></img>
-      {{- else if .Site.Params.cover -}}
-        <picture></picture>
-        <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.cover | relURL }}" alt="{{ .Title }}">
-      {{- else if eq .Site.Params.cover false -}}
-        <picture></picture>
-        <img style="visibility:hidden"></img>
-      {{- else -}}
-        <picture>
-          {{- if .Site.Params.banner_srcset.enable -}}
-            {{- range .Site.Params.banner_srcset.srcset -}}
-              {{- $media := .media -}}
-              {{- if reflect.IsSlice .src -}}
-                {{- range .src -}}
-                  <source media="{{ $media }}" srcset="{{ . | relURL }}">
-                {{- end -}}
-              {{- else -}}
-                <source media="{{ .media }}" srcset="{{ .src | relURL }}">
-              {{- end -}}
-            {{- end -}}
-            <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
-          {{- end -}}
-        </picture>
-        {{- if .Site.Params.banner_srcset.enable -}}
-          <img alt="{{ .Title }}" style="visibility: hidden;">
-        {{- else -}}
-          <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
-        {{- end -}}
-      {{- end -}}
+    {{- $backdropRaw := "" -}}
+    {{- if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
+      {{- $backdropRaw = partial "helpers/thumbUrl.html" (dict "url" .Params.cover "width" 720) -}}
     {{- else -}}
-      <picture>
-        {{- if .Site.Params.banner_srcset.enable -}}
-          {{- range .Site.Params.banner_srcset.srcset -}}
-            {{- $media := .media -}}
-            {{- if reflect.IsSlice .src -}}
-              {{- range .src -}}
-                <source media="{{ $media }}" srcset="{{ . | relURL }}">
-              {{- end -}}
-            {{- else -}}
-              <source media="{{ .media }}" srcset="{{ .src | relURL }}">
-            {{- end -}}
-          {{- end -}}
-          <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
-        {{- end -}}
-      </picture>
-      {{- if .Site.Params.banner_srcset.enable -}}
-        <img alt="{{ .Title }}" style="visibility: hidden;">
+      {{- $backdropRaw = partial "helpers/thumbUrl.html" (dict "url" $headerImage "width" 720) -}}
+    {{- end -}}
+    <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ $headerImage | relURL }}"{{ if and $backdropRaw (ne $backdropRaw $headerImage) }} style="background: url('{{ $backdropRaw | relURL }}') center / cover no-repeat;"{{ end }} alt="{{ .Title }}">
+  {{- else if or (eq .Params.banner false) (eq .Params.cover false) -}}
+    <img style="visibility:hidden" alt="">
+  {{- else -}}
+    {{- if and (in .Site.Params.mainSections .Type) .Site.Params.cover -}}
+      {{- if strings.HasPrefix .Site.Params.cover "rgb" -}}
+        <img style="position: absolute;top: 0;left: 0;width: 100%;height: 180%;z-index: -2;display: block;background: {{ .Site.Params.cover | safeCSS }};mask: linear-gradient(to top, transparent, #fff 50%);" alt="">
       {{- else -}}
-        <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
+        <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.cover | relURL }}" alt="{{ .Title }}">
       {{- end -}}
+    {{- else if and (in .Site.Params.mainSections .Type) (eq .Site.Params.cover false) -}}
+      <img style="visibility:hidden" alt="">
+    {{- else if .Site.Params.banner_srcset.enable -}}
+      <picture>
+        {{- range .Site.Params.banner_srcset.srcset -}}
+          {{- $media := .media -}}
+          {{- if reflect.IsSlice .src -}}
+            {{- range .src -}}
+              <source media="{{ $media }}" srcset="{{ . | relURL }}">
+            {{- end -}}
+          {{- else -}}
+            <source media="{{ .media }}" srcset="{{ .src | relURL }}">
+          {{- end -}}
+        {{- end -}}
+        <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
+      </picture>
+      <img alt="{{ .Title }}" style="visibility: hidden;">
+    {{- else if and $randomBanners (gt (len $randomBanners) 0) -}}
+      <img id="site-random-banner" {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" alt="{{ .Title }}">
+      <script>
+        (function () {
+          var list = {{ $randomBanners | jsonify | safeJS }};
+          var el = document.getElementById("site-random-banner");
+          if (el && list.length) {
+            el.src = list[Math.floor(Math.random() * list.length)];
+          }
+        })();
+      </script>
+      <noscript><img src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}"></noscript>
+    {{- else -}}
+      <img {{ if .Site.Params.material_theme.enable }}crossorigin="anonymous"{{ end }} fetchpriority="high" src="{{ .Site.Params.banner | relURL }}" alt="{{ .Title }}">
     {{- end -}}
   {{- end -}}
 
@@ -200,9 +191,9 @@
         {{- end -}}
   
         {{- if $title -}}
-          <span id="logo">
+          <div id="logo">
             <h1 data-aos="{{ .Site.Params.animation.options.header.title }}">{{ $title }}</h1>
-          </span>
+          </div>
         {{- end -}}
       {{- end -}}
   
@@ -230,13 +221,15 @@
             {{- $subtitle = .Summary | plainify | truncate 200 -}}
           {{- end -}}
         {{- end -}}
-        <h2 id="subtitle-wrap" data-aos="{{ .Site.Params.animation.options.header.subTitle }}">
-          {{- if $useTyping -}}
-            <span id="subtitle"><span></span></span>
-          {{- else if $subtitle -}}
-            <span id="subtitle">{{ $subtitle }}</span>
-          {{- end -}}
-        </h2>
+        {{- if or $useTyping $subtitle -}}
+          <h2 id="subtitle-wrap" data-aos="{{ .Site.Params.animation.options.header.subTitle }}">
+            {{- if $useTyping -}}
+              <span id="subtitle"><span></span></span>
+            {{- else -}}
+              <span id="subtitle">{{ $subtitle }}</span>
+            {{- end -}}
+          </h2>
+        {{- end -}}
       {{- end -}}
     </div>
   </div>

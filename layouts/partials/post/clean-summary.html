@@ -1,0 +1,26 @@
+{{- /*
+  Plain-text summary built from the raw Markdown.
+
+  Shortcodes (score cards, embeds), images and headings are removed before rendering,
+  so their output never leaks into list cards or meta descriptions.
+  A hand-written `description` in front matter always wins.
+
+  Input: dict with "page" (the page) and "size" (max length, default 300).
+*/ -}}
+{{- $page := .page -}}
+{{- $size := .size | default 300 -}}
+{{- $text := "" -}}
+{{- with $page.Description -}}
+  {{- $text = . | plainify -}}
+{{- else -}}
+  {{- $raw := $page.RawContent -}}
+  {{- $raw = index (split $raw "<!--more-->") 0 -}}
+  {{- $raw = replaceRE "(?s){{<.*?>}}" "" $raw -}}
+  {{- $raw = replaceRE "(?s){{%.*?%}}" "" $raw -}}
+  {{- $raw = replaceRE `!\[[^\]]*\]\([^)]*\)` "" $raw -}}
+  {{- $raw = replaceRE "(?m)^#{1,6}[ \t]+.*$" "" $raw -}}
+  {{- $text = $raw | markdownify | plainify -}}
+{{- end -}}
+{{- $text = replaceRE `\s+` " " $text -}}
+{{- $text = strings.TrimSpace $text -}}
+{{- $text | truncate $size | plainify -}}

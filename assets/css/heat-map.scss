@@ -106,8 +106,8 @@ $line-height: 1.8em;
     margin: 0 20px;
     line-height: $line-height;
     list-style: disc;
-    margin-top: ($line-height / 2);
-    margin-bottom: ($line-height / 2);
+    margin-top: calc($line-height / 2);
+    margin-bottom: calc($line-height / 2);
   }
 
   li {

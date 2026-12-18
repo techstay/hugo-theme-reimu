@@ -1,3 +1,4 @@
+@use "sass:list";
 {{ $params := .Site.Params }}
 {{ $local_basic_families := default "" (delimit (apply (default slice $params.local_font.article) "printf" "'%s'" ".") ",") }}
 {{ $local_code_families := default "" (delimit (apply (default slice $params.local_font.code) "printf" "'%s'" ".") ",") }}
@@ -64,6 +65,7 @@ $share-keys: {{ delimit (apply $share_keys "printf" "'%s'" "." ) "," }};
 $content_max_width: {{ default "1350px" $params.layout.max_width }};
 
 $uppercase_capsule: {{ $params.uppercase_capsule }};
+$autospace_enable: {{ if and (reflect.IsMap $params.autospace) (isset $params.autospace "enable") }}{{ $params.autospace.enable }}{{ else }}true{{ end }};
 
 :root {
   --footer-icon: url({{ $params.footer.icon.url }});
@@ -132,24 +134,22 @@ $dark-highlight-deletion-bg: {{ default "#490202" (index $params.internal_theme.
 $dark-highlight-addition: {{ default "#7ee787" (index $params.internal_theme.dark "--highlight-addition") }};
 $dark-highlight-addition-bg: {{ default "#04260f" (index $params.internal_theme.dark "--highlight-addition-bg") }};
 
-$waline: {{ (cond (and $params.valine.enable $params.valine.appId $params.valine.appKey) true false) }};
-$valine: {{ (cond (and $params.waline.enable $params.waline.serverURL) true false) }};
-$gitalk: {{ (cond (and $params.gitalk.enable $params.gitalk.clientID $params.gitalk.clientSecret) true false) }};
+$waline: {{ (cond (and $params.waline.enable $params.waline.serverURL) true false) }};
 $giscus: {{ (cond $params.giscus.enable true false) }};
 $utterances: {{ (cond (and $params.utterances.enable $params.utterances.repo) true false) }};
 
 $triangle-badge-enable: {{ $params.triangle_badge.enable }};
 $triangle-badge-icon: {{ $params.triangle_badge.icon }};
 
-@import "_reset";
-@import "_variables";
-@import "_animation";
-@import "_extend";
+{{ (resources.Get "css/_reset.scss").Content }}
+{{ (resources.Get "css/_variables.scss").Content }}
+{{ (resources.Get "css/_animation.scss").Content }}
+{{ (resources.Get "css/_extend.scss").Content }}
 
 {{ if $params.icon_font }}
-  @import "iconfont";
+  {{ (resources.Get "css/iconfont.scss").Content }}
 {{ else }}
-  @import "fontawesome";
+  {{ (resources.Get "css/fontawesome.scss").Content }}
 {{ end }}
 
 @include global-reset;
@@ -161,11 +161,6 @@ h1, h2, h3, h4, h5, h6 {
 input, button {
   margin: 0;
   padding: 0;
-
-  &::-moz-focus-inner {
-    border: 0;
-    padding: 0;
-  }
 }
 
 html, body, #container {
@@ -181,9 +176,10 @@ body {
   -webkit-font-smoothing: antialiased;
   text-size-adjust: 100%;
   font-family: $font-basic;
-  transition: background 1s;
   color: var(--color-default);
-  text-autospace: normal;
+  @if $autospace_enable {
+    text-autospace: normal;
+  }
 
   ::selection {
     background: var(--red-1);
@@ -236,7 +232,6 @@ a, .main-nav-icon, .popup-btn-close, button {
   left: 0;
   height: 100%;
   width: 100%;
-  transition: 1s;
   background: var(--color-background);
 }
 
@@ -300,55 +295,51 @@ a, .main-nav-icon, .popup-btn-close, button {
   }
 }
 
-@import "partials/header";
-@import "partials/footer";
-@import "partials/archive";
-@import "partials/post";
-@import "partials/pagination";
-@import "partials/article";
-@import "partials/highlight";
-@import "partials/sponsor";
-@import "partials/comment";
-@import "partials/mobile";
-@import "partials/friend";
-@import "partials/card";
-@import "partials/sidebar";
-@import "partials/container";
+{{ (resources.Get "css/partials/header.scss").Content }}
+{{ (resources.Get "css/partials/footer.scss").Content }}
+{{ (resources.Get "css/partials/archive.scss").Content }}
+{{ (resources.Get "css/partials/post.scss").Content }}
+{{ (resources.Get "css/partials/pagination.scss").Content }}
+{{ (resources.Get "css/partials/article.scss").Content }}
+{{ (resources.Get "css/partials/highlight.scss").Content }}
+{{ (resources.Get "css/partials/sponsor.scss").Content }}
+{{ (resources.Get "css/partials/comment.scss").Content }}
+{{ (resources.Get "css/partials/mobile.scss").Content }}
+{{ (resources.Get "css/partials/friend.scss").Content }}
+{{ (resources.Get "css/partials/card.scss").Content }}
+{{ (resources.Get "css/partials/sidebar.scss").Content }}
+{{ (resources.Get "css/partials/container.scss").Content }}
 
 {{ if $params.top.enable }}
-@import "partials/top";
+{{ (resources.Get "css/partials/top.scss").Content }}
 {{ end }}
 
-{{ if $params.algolia_search.enable }}
-@import "partials/search";
+{{ if or $params.algolia_search.enable $params.local_search.enable }}
+{{ (resources.Get "css/partials/search.scss").Content }}
 {{ end }}
 
 {{ if and (reflect.IsSlice $params.widgets) (len $params.widgets) }}
-@import "partials/widget";
+{{ (resources.Get "css/partials/widget.scss").Content }}
 {{ end }}
 
 {{ if $params.service_worker.enable }}
-@import "partials/notification";
-{{ end }}
-
-{{ if $params.player.aplayer.enable }}
-@import "partials/aplayer";
+{{ (resources.Get "css/partials/notification.scss").Content }}
 {{ end }}
 
 {{ if $params.live2d.enable }}
-@import "partials/live2d";
+{{ (resources.Get "css/partials/live2d.scss").Content }}
 {{ end }}
 
 {{ if $params.live2d_widgets.enable }}
-@import "partials/live2d-widgets";
+{{ (resources.Get "css/partials/live2d-widgets.scss").Content }}
 {{ end }}
 
 {{ if $params.home_categories.enable }}
-@import "partials/home-categories";
+{{ (resources.Get "css/partials/home-categories.scss").Content }}
 {{ end }}
 
 {{ if reflect.IsSlice $params.share }}
-@import "partials/share";
+{{ (resources.Get "css/partials/share.scss").Content }}
 {{ end }}
 
 [data-theme="dark"] {
@@ -373,26 +364,3 @@ a, .main-nav-icon, .popup-btn-close, button {
   border-radius: 10px;
   background-color: var(--red-3);
 }
-
-{{ if $params.pace.enable }}
-.pace {
-  pointer-events: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
-}
-
-.pace-inactive {
-  display: none;
-}
-
-.pace .pace-progress {
-  position: fixed;
-  z-index: 2000;
-  top: 0;
-  right: 100%;
-  width: 100%;
-  height: 2px;
-  background: var(--red-1);
-}
-{{ end }}

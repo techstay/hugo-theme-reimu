@@ -30,26 +30,31 @@
 .sidebar-wrapper-container {
   display: flex;
   flex-direction: column;
+
+  &:not(.sticky) {
+    height: 100%;
+
+    > .sidebar-wrapper {
+      flex: 0 0 auto;
+    }
+  }
+
   &.sticky {
-    max-height: calc(100vh - 40px);
+    max-height: calc(100vh - 88px);
     position: sticky;
-    top: 20px;
+    top: 72px;
   }
 }
 
+.sidebar-widget.is-sticky {
+  position: sticky;
+  top: 72px;
+}
+
 .sidebar-wrapper {
-  transition: 0.3s;
   flex: 1;
   min-height: 0;
   display: flex;
-
-  .aos-animate {
-    transition-property: initial !important;
-
-    &:hover {
-      box-shadow: var(--shadow-card-hover);
-    }
-  }
 }
 
 .sidebar-wrap {
@@ -60,9 +65,13 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  transition: 0.3s;
+  transition: box-shadow 0.25s;
   interpolate-size: allow-keywords;
   flex: 1;
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
   min-height: 0;
 
   .hidden {
@@ -82,21 +91,22 @@
     min-height: 100px;
     width: 100px;
     height: 100px;
-    border-radius: $post-radius;
-    transition: all 0.3s;
-    opacity: 0;
+    border-radius: 50%;
+    transition:
+      scale 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     object-fit: cover;
     margin: 20px;
     will-change: transform;
 
     &:hover {
-      transform: scale(1.05);
+      scale: 1.08;
+      rotate: 4deg;
+      box-shadow:
+        0 0 0 4px var(--red-5),
+        0 8px 20px var(--color-red-3-shadow);
     }
-  }
-
-  img.lazyloaded {
-    opacity: 1;
-    animation: blur 0.8s forwards;
   }
 
   .sidebar-author-name {
@@ -134,6 +144,16 @@
     flex-shrink: 0;
     align-items: center;
     padding: 0 20px;
+    transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      translate: 0 -3px;
+
+      .sidebar-state-number {
+        transform: scale(1.12);
+        color: var(--red-1);
+      }
+    }
 
     div {
       margin: 4px 0;
@@ -157,6 +177,12 @@
 .sidebar-state-number {
   font-weight: bold;
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+  text-align: center;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s;
 }
 
 .sidebar-social {
@@ -165,6 +191,13 @@
   justify-content: center;
   width: 70%;
   flex-wrap: wrap;
+  --glyph-size: 40px;
+  --glyph-scale: 0.5;
+
+  @media (min-resolution: 2dppx) {
+    --glyph-size: 80px;
+    --glyph-scale: 0.25;
+  }
 
   div a {
     position: absolute;
@@ -189,21 +222,35 @@
     font: 20px var(--font-icon);
   }
 
-  transition: transform 0.2s;
+  transition: scale 0.2s;
   will-change: transform;
 
   &:hover {
-    transform: scale(1.2);
+    scale: 1.2;
+  }
+
+  &::before,
+  .sidebar-social-svg {
+    flex: none;
+    width: var(--glyph-size);
+    height: var(--glyph-size);
+    font-size: var(--glyph-size);
+    line-height: 1;
+    text-align: center;
+    transform: scale(var(--glyph-scale));
+    will-change: transform;
+    display: block;
+    pointer-events: none;
   }
 }
 
-@if index($social-keys, "email") {
+@if list.index($social-keys, "email") {
   .icon-email {
     color: var(--red-2);
   }
 }
 
-@if index($social-keys, "github") {
+@if list.index($social-keys, "github") {
   .icon-github {
     color: #191717;
   }
@@ -213,19 +260,51 @@
   }
 }
 
-@if index($social-keys, "google") {
+@if list.index($social-keys, "globe") {
+  .sidebar-social .icon-globe {
+    color: #2b85e4;
+  }
+
+  [data-theme="dark"] .sidebar-social .icon-globe {
+    color: #64b5f6;
+  }
+}
+
+@if list.index($social-keys, "link") {
+  .sidebar-social .icon-link {
+    color: #2b85e4;
+  }
+
+  [data-theme="dark"] .sidebar-social .icon-link {
+    color: #64b5f6;
+  }
+}
+
+@if list.index($social-keys, "terminal") or list.index($social-keys, "code") {
+  .sidebar-social .icon-terminal,
+  .sidebar-social .icon-code {
+    color: #0d9488;
+  }
+
+  [data-theme="dark"] .sidebar-social .icon-terminal,
+  [data-theme="dark"] .sidebar-social .icon-code {
+    color: #2dd4bf;
+  }
+}
+
+@if list.index($social-keys, "google") {
   .icon-google {
     color: #4285f4;
   }
 }
 
-@if index($social-keys, "facebook") {
+@if list.index($social-keys, "facebook") {
   .icon-facebook {
     color: #3b5998;
   }
 }
 
-@if index($social-keys, "twitter") {
+@if list.index($social-keys, "twitter") {
   .icon-twitter {
     color: #191717;
   }
@@ -235,127 +314,133 @@
   }
 }
 
-@if index($social-keys, "bluesky") {
+@if list.index($social-keys, "bluesky") {
   .icon-bluesky {
     color: #1185fe;
   }
 }
 
-@if index($social-keys, "instagram") {
+@if list.index($social-keys, "instagram") {
   .icon-instagram {
     color: #e1306c;
   }
 }
 
-@if index($social-keys, "linkedin") {
+@if list.index($social-keys, "linkedin") {
   .icon-linkedin {
     color: #0e76a8;
   }
 }
 
-@if index($social-keys, "pinterest") {
+@if list.index($social-keys, "pinterest") {
   .icon-pinterest {
     color: #bd081c;
   }
 }
 
-@if index($social-keys, "youtube") {
+@if list.index($social-keys, "youtube") {
   .icon-youtube {
     color: #ff0000;
   }
 }
 
-@if index($social-keys, "vimeo") {
+@if list.index($social-keys, "vimeo") {
   .icon-vimeo {
     color: #1ab7ea;
   }
 }
 
-@if index($social-keys, "flickr") {
+@if list.index($social-keys, "flickr") {
   .icon-flickr {
     color: #ff0084;
   }
 }
 
-@if index($social-keys, "dribbble") {
+@if list.index($social-keys, "dribbble") {
   .icon-dribbble {
     color: #ea4c89;
   }
 }
 
-@if index($social-keys, "behance") {
+@if list.index($social-keys, "behance") {
   .icon-behance {
     color: #1769ff;
   }
 }
 
-@if index($social-keys, "bilibili") {
+@if list.index($social-keys, "bilibili") {
   .icon-bilibili {
     color: #00a1d6;
   }
 }
 
-@if index($social-keys, "weibo") {
+@if list.index($social-keys, "weibo") {
   .icon-weibo {
     color: #e6162d;
   }
 }
 
-@if index($social-keys, "zhihu") {
+@if list.index($social-keys, "zhihu") {
   .icon-zhihu {
     color: #0084ff;
   }
 }
 
-@if index($social-keys, "reddit") {
+@if list.index($social-keys, "reddit") {
   .icon-reddit {
     color: #ff4500;
   }
 }
 
-@if index($social-keys, "tumblr") {
+@if list.index($social-keys, "tumblr") {
   .icon-tumblr {
     color: #35465c;
   }
 }
 
-@if index($social-keys, "medium") {
+@if list.index($social-keys, "medium") {
   .icon-medium {
     color: #00ab6c;
   }
 }
 
-@if index($social-keys, "deviantart") {
+@if list.index($social-keys, "deviantart") {
   .icon-deviantart {
     color: #05cc47;
   }
 }
 
-@if index($social-keys, "stackoverflow") {
+@if list.index($social-keys, "mastodon") {
+  .icon-mastodon {
+    color: #6364ff;
+  }
+}
+
+@if list.index($social-keys, "stackoverflow") {
   .icon-stackoverflow {
     color: #f48024;
   }
 }
 
-@if index($social-keys, "keybase") {
+@if list.index($social-keys, "keybase") {
   .icon-keybase {
     color: #33a0ff;
   }
 }
 
-@if index($social-keys, "telegram") {
+@if list.index($social-keys, "telegram") {
   .icon-telegram {
     color: #0088cc;
   }
 }
 
-@if index($social-keys, "discord") {
+@if list.index($social-keys, "discord") {
   .icon-discord {
     color: #7289da;
   }
 }
 
-@if index($social-keys, "steam") {
+@if list.index($social-keys, "steam") {
   .icon-steam {
     color: #171a21;
   }
@@ -365,28 +450,22 @@
   }
 }
 
-@if index($social-keys, "tiktok") {
+@if list.index($social-keys, "tiktok") {
   .icon-tiktok {
     filter: drop-shadow(-1px -1px 0 #69c9d0) drop-shadow(1px 1px 0 #fe2c55);
     color: #000000;
   }
 }
 
-@if index($social-keys, "weixin") {
+@if list.index($social-keys, "weixin") {
   .icon-weixin {
     color: #09b83e;
   }
 }
 
-@if index($social-keys, "qq") {
+@if list.index($social-keys, "qq") {
   .icon-qq {
     color: #12b7f5;
-  }
-}
-
-@if index($social-keys, "mastodon") {
-  .icon-mastodon {
-    color: #6364ff;
   }
 }
 
@@ -411,17 +490,21 @@
   display: flex;
   position: relative;
   justify-content: center;
-  border: 10px var(--color-red-3-shadow) double;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--color-link) 24%, transparent);
+  border-radius: 9px;
   transition:
-    border 0.3s,
-    background 0.3s,
-    color 0.3s;
+    border-color 0.2s,
+    background-color 0.2s;
   width: 70%;
-  max-width: 200px;
+  max-width: 220px;
   margin: 8px auto;
 
-  &:hover {
-    border: 10px var(--color-h2-after) double;
+  &:not(.link-active):is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--color-link) 48%, transparent);
+    background-color: color-mix(in srgb, var(--color-link) 8%, transparent);
   }
 
   &:hover .sidebar-menu-icon:before {
@@ -467,10 +550,13 @@
 
 .sidebar-menu-link-dummy {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
+  inset: 0;
+  border-radius: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
 }
 
 .sidebar-menu-link {
@@ -478,15 +564,10 @@
   pointer-events: none;
 }
 
-.link-active {
-  background: var(--red-0);
-  border: 10px var(--color-wrap) double;
-  box-shadow: var(--shadow-red-6-shadow);
-  opacity: 0.8;
-
-  &:hover {
-    opacity: 1;
-  }
+.sidebar-menu-link-wrap.link-active {
+  background-color: var(--red-0);
+  border-color: transparent;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--red-0) 18%, transparent);
 
   .sidebar-menu-link {
     color: #fff;
@@ -496,6 +577,13 @@
   .sidebar-menu-icon {
     opacity: 1;
     color: #fff;
+  }
+
+  [data-theme="dark"] & {
+    .sidebar-menu-link,
+    .sidebar-menu-icon {
+      color: #1a1b1f;
+    }
   }
 }
 

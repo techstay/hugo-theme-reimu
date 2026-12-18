@@ -18,26 +18,12 @@ data-theme-mode="{{ $dm.mode }}">
   <div id="container">
     <div id="wrap">
       {{ partial "header.html" (merge (dict "Page" .) (dict "Site" .Site) (dict "Type" "404")) }}
+      <div id="mask" class="hide"></div>
     </div>
+    {{- partial "mobilebar.html" . -}}
   </div>
   
-  {{- if .Site.Params.algolia_search.enable -}}
-    <div class="site-search">
-      <div class="reimu-popup popup">
-        <div class="reimu-search">
-          <div class="reimu-search-input-icon"></div>
-          <div id="reimu-search-input"></div>
-          <div class="popup-btn-close"></div>
-        </div>
-        <div class="reimu-results">
-          <div id="reimu-stats"></div>
-          <div id="reimu-hits"></div>
-          <div id="reimu-pagination" class="reimu-pagination"></div>
-        </div>
-        <img class="reimu-bg" src="{{ "images/reimu.png" | relURL }}"/>
-      </div>
-    </div>
-  {{- end -}}
+  {{- partial "search-popup.html" . -}}
   {{- partial "afterFooter.html" . -}}
   {{- if .Site.Params.injector.body_end -}}
     {{- .Site.Params.injector.body_end | safeHTML -}}

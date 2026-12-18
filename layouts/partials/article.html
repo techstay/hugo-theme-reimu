@@ -60,21 +60,6 @@
         {{- partial "post/share.html" . -}}
       {{- end -}}
 
-      {{- if and (not (eq .Params.comments false)) .Site.Params.valine.enable .Site.Params.valine.appId .Site.Params.valine.appKey -}}
-        <a
-          data-aos="{{ .Site.Params.animation.options.article.comment }}"
-          href="{{ .Permalink | relURL }}#comments"
-          class="article-comment-link"
-        >
-          <span
-            class="post-comments-count valine-comment-count"
-            data-xid="{{ .Permalink | relURL | urlize }}"
-            itemprop="commentCount"
-          ></span>
-          {{ i18n "comment" }}
-        </a>
-      {{- end -}}
-
       {{- if and (not (eq .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
         <a
           data-aos="{{ .Site.Params.animation.options.article.comment }}"
@@ -112,18 +97,6 @@
           id="disqus-count"
         >
         </a>
-      {{- end -}}
-
-      {{- if and (not (eq .Params.comments false)) .Site.Params.valine.enable .Site.Params.valine.appId .Site.Params.valine.appKey .Site.Params.valine.visitor -}}
-        <span
-          data-aos="{{ .Site.Params.animation.options.article.reading }}"
-          id="{{ .Permalink | relURL }}"
-          class="leancloud_visitors article-visitor-link"
-          data-flag-title="{{ .Title }}"
-        >
-          <span class="leancloud-visitors-count">0</span>
-          <em class="post-meta-item-text">{{ i18n "reading" }}</em>
-        </span>
       {{- end -}}
 
       {{- if and (not (eq .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL .Site.Params.waline.pageview -}}
