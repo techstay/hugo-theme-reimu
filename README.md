@@ -18,6 +18,9 @@
 
 A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://github.com/D-Sketon/hexo-theme-reimu).
 
+> [!WARNING]
+> **个人自用分支提示**：本仓库（[techstay/hugo-theme-reimu](https://github.com/techstay/hugo-theme-reimu)）为基于原版主题的个人自用分支，已针对个人站点需求做了大量修改，且随时可能重写历史并强制提交（`git push --force`）。如需使用或跟进更新，**请勿直接 `git pull`**，以免产生合并冲突；遇到更新或冲突时，直接删除本地副本重新拉取，或执行 `git fetch --all && git reset --hard origin/main` 强制同步即可。
+
 ---
 
 | framework                    | repository                                                         | version                                                                                                                                                                                     | stars                                                                                              |
@@ -41,18 +44,16 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ### 代码与数学
 
-- 🖥️ 代码高亮与复制
-- ➗ KaTeX / MathJax3 数学公式支持
-- 📊 Mermaid 流程图支持
+- 🖥️ 代码高亮与复制（内置 `render-codeblock` 钩子，零配置开箱可用）
+- ➗ KaTeX / MathJax 4 数学公式支持
+- 📊 Mermaid 13 流程图支持（原生手势缩放）
 
 ### 搜索与评论
 
-- 🔍 Algolia 搜索集成
+- 🔍 本地搜索（开箱即用）与 Algolia v5 搜索集成（支持自动回退）
 - 💬 多评论系统支持：
-  - Valine
   - Waline
   - Twikoo
-  - Gitalk
   - Giscus
   - Disqus
   - Utterances
@@ -60,16 +61,15 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ### 统计与分析
 
-- 📊 文章阅读统计（Valine / Waline）
-- 👥 访客统计（不蒜子）
+- 📊 文章阅读统计（Waline）
+- 👥 访客统计（Vercount）
+- 📈 站点分析（Google Analytics / Clarity / Umami / Cloudflare Web Analytics / 百度统计）
 
 ### 媒体与交互功能
 
-- 🎵 音乐播放器支持：
-  - APlayer
-  - Meting
-- 🖼️ 图片懒加载
-- ⚡ 加载动画
+- 🖼️ 原生图片懒加载与 PhotoSwipe 灯箱（可配置开关）
+- ⚡ 加载动画与原生跨文档 View Transitions / Speculation Rules 预取
+- ⌨️ 零依赖原生副标题打字机与 CSS `text-autospace` 自动中英文间距
 - 🖱️ 鼠标特效：
   - 动画效果
   - 灵梦鼠标指针
@@ -78,7 +78,6 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 ### 导航与结构
 
 - 📑 目录导航
-- 🔄 PJAX 支持
 - 🔧 Service Worker 实现
 - 📰 RSS 订阅
 
@@ -88,17 +87,10 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
   - Iconfont
   - Font Awesome
 - 🔗 内置短代码：
-  - 内部链接
-  - 外部链接
-  - 友情链接
-  - 热力图
-  - 标签轮盘
-  - Alert块引用
-  - 标签页
-  - 照片墙
-  - 网格布局
-  - 折叠面板
-  - 遮罩/剧透
+  - 内部链接 / 外部链接 / 友情链接
+  - 热力图 / 标签轮盘
+  - Alert 块引用 / 标签页 / 照片墙 / 网格布局 / 折叠面板 / 遮罩剧透
+  - 媒体卡片与播放器：豆瓣（`douban`）、Bangumi（`bgm`）、Steam（`steam`）、TMDB（`tmdb`）、游戏评分（`gamescore`）、Bilibili（`bilibili`）、网易云音乐（`netease`）、Apple Music / 音频（`music`）
 - 🎨 动态适配主题色
 - ©️ 文章版权声明
 - 🌐 自定义 CDN 源 / 本地配置
@@ -107,17 +99,17 @@ A Hakurei Reimu style Hugo theme. Migrated from [hexo-theme-reimu](https://githu
 
 ## 安装
 
-> 纯小白可以直接使用 [hugo-reimu-template](https://github.com/D-Sketon/hugo-reimu-template)。只需 克隆仓库-修改配置 即可获得一个基本的博客！
+> 开箱即用：直接复制本仓库的 [`exampleSite/config/_default/`](./exampleSite/config/_default/) 到你的站点根目录，按需修改 `params.yml` 即可开始写作！本地预览示例站点可执行 `cd exampleSite && hugo server`。
 
 ### 方式 1：Hugo Module（推荐）
 
-适用于熟悉 Go 生态的用户，支持版本管理和自动更新。
+适用于熟悉 Go 生态的用户，支持版本管理和显式标签升级。
 
 ```bash
 hugo new site quickstart
 cd quickstart
 hugo mod init github.com/<your-github-username>/quickstart  # 请替换 <your-github-username>
-echo 'theme = ["github.com/D-Sketon/hugo-theme-reimu"]' >> hugo.toml
+# 复制 exampleSite/config/_default/ 到项目根目录后启动：
 hugo server
 ```
 
@@ -145,15 +137,15 @@ hugo server
 
 #### 主题配置
 
-在外层 `config` 文件夹下创建 `_default` 文件夹，然后将主题内的 `config/_default/params.yml` 复制到 `_default` 文件夹下，此文件作为主题配置文件，可在此文件中修改主题配置
+主题已内置完整的默认配置（`config/_default/params.yml`）。你在站点根目录的 `config/_default/params.yml` 中只需覆写个性化选项（如作者信息、社交链接、评论或分析开关），其余默认项会自动继承。
 
 #### 数据配置
 
-将主题内的 `config/data/` 文件夹内的所有文件复制到外层 `data` 文件夹下，此文件夹内的文件用于配置主题内的数据：
+如需自定义随机封面、友链或 CDN 源，在站点根目录创建 `data/` 文件夹并放置对应文件（均可省略，未提供时自动回退主题内置默认值）：
 
-- `covers.yml` 用于配置随机封面图片
-- `friends.yml` 用于配置友链
-- `vendor.yml` 用于配置第三方库的 CDN 源
+- `data/covers.yml` 用于配置随机封面图片（参考主题 `data/reimu_covers.yml`）
+- `data/friends.yml` 用于配置友链（参考主题 `data/reimu_friends.yml`）
+- `data/vendor.yml` 用于覆写第三方库的 CDN 源（参考主题 `data/vendor.yml`）
 
 #### 静态资源配置
 
@@ -218,7 +210,7 @@ avatar: "avatar.webp"
 
 #### 封面
 
-随机封面图片请参考主题内的 `data/covers.yml` 文件结构，在外层 `data` 文件夹下创建 `covers.yml` 文件，格式如下：
+随机封面图片请参考主题内的 `data/reimu_covers.yml` 文件结构，在外层 `data` 文件夹下创建 `covers.yml` 文件，格式如下：
 
 ```yaml
 - https://example.com/1.jpg
@@ -262,7 +254,7 @@ banner: "images/banner.webp"
 
 Favicon 保存于 `themes/hugo-theme-reimu/static/favicon.ico`，可自行覆盖替换；图片的更新可能受到 Hugo 和浏览器缓存的影响，请清理 Hugo 缓存（`hugo --cleanDestinationDir`）和浏览器缓存后刷新确认更改，建议使用其他浏览器预览效果
 
-#### 文章摘要
+#### 文章总结
 
 默认关闭，可选择在副标题或者文章开头显示文章摘要
 
@@ -299,7 +291,7 @@ sidebar: left # left | right | false
 ---
 ```
 
-> 当 sidebar 设置为 false 时，侧边栏将被隐藏，此时 APlayer 播放器和 widgets 小部件将同时无法显示
+> 当 sidebar 设置为 false 时，侧边栏将被隐藏，此时 widgets 小部件将同时无法显示
 
 #### TOC
 
@@ -378,7 +370,7 @@ footer:
   since: 2020 # 在版权信息中显示的起始年份（例如：2020-当前年份）
   powered: true # 是否显示版权信息
   count: true # 是否显示字数统计和阅读时间信息
-  busuanzi: true # 是否启用不蒜子访客统计功能
+  vercount: true # 是否启用 Vercount 访客统计功能（仅生产构建注入）
 ```
 
 #### ICP 备案
@@ -466,25 +458,6 @@ comment:
   default: waline # 多评论下，默认使用的评论系统
 ```
 
-若基于 [Valine](https://valine.js.org/)  
-请参考其官方文档完成 `LeanCloud` 的配置，并在 `params.yml` 中将 `valine.enable` 改为 `true`，并填入自己的 `appId` 和 `appKey`
-
-```yaml
-valine:
-  enable: true
-  appId: "your appId"
-  appKey: "your appKey"
-  pageSize: 10 # comment list page size
-  avatar: mp # gravatar style https://valine.js.org/#/avatar
-  # lang: zh-cn # deprecated, use html.lang instead
-  placeholder: Just go go # valine comment input placeholder(like: Please leave your footprints )
-  guest_info: nick,mail,link #valine comment header info
-  recordIP: true # whether to record the IP address of the commenters
-  highlight: true # whether to highlight the code blocks
-  visitor: false # whether to display the number of visitors
-  serverURLs: # leancloud server url
-```
-
 若基于 [Waline](https://waline.js.org/)  
 请参考其[官方文档](https://waline.js.org/guide/get-started/)完成 `LeanCloud` 的配置，并在 `params.yml` 中将 `waline.enable` 改为 `true`，并填入自己的 `serverURL`
 
@@ -493,13 +466,7 @@ waline:
   enable: true
   serverURL: "your server url"
   locale: {} # https://waline.js.org/guide/features/i18n.html#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%AF%AD%E8%A8%80
-  emoji:
-    - https://unpkg.com/@waline/emojis@1.2.0/weibo
-    - https://unpkg.com/@waline/emojis@1.2.0/alus
-    - https://unpkg.com/@waline/emojis@1.2.0/bilibili
-    - https://unpkg.com/@waline/emojis@1.2.0/qq
-    - https://unpkg.com/@waline/emojis@1.2.0/tieba
-    - https://unpkg.com/@waline/emojis@1.2.0/tw-emoji
+  emoji: [weibo, alus, bilibili, qq, tieba, tw-emoji]
   meta:
     - nick
     - mail
@@ -565,20 +532,6 @@ giscus:
 - 两个 `theme` 留空时，会尝试使用主题内置的 Reimu 风格 CSS（与全站保持一致的鼠标样式、字体和静态 token；`material_theme` 等动态 token 不支持）。
 - 本地 `hugo server`（HTTP 且通常无 CORS 头）与 `github.io` 默认静态资源场景通常无法直接通过 URL 主题校验，建议使用可配置 CORS 的资源域名（例如 jsDelivr 代理）。
 
-若基于 [gitalk](https://gitalk.github.io/)  
-请参考其[官方文档](https://github.com/gitalk/gitalk?tab=readme-ov-file#usage)完成仓库的配置，并在 `params.yml` 中将 `gitalk.enable` 改为 `true`，并填入对应的数据
-
-```yml
-gitalk:
-  enable: true
-  clientID: "your application client ID"
-  clientSecret: "your application client secret"
-  repo: "your repo"
-  owner: "repo owner"
-  admin: "repo owner and collaborators"
-  md5: false # 是否使用 MD5 加密路径
-```
-
 若基于 [Disqus](https://disqus.com/)  
 请在 `params.yml` 中将 `disqus.enable` 改为 `true`，并填入自己的 `shortname`
 
@@ -624,27 +577,9 @@ beaudar:
 
 ### 站内搜索
 
-基于 [Algolia](https://www.algolia.com/)，请在外层 `hugo.toml` 中添加如下配置
+主题默认提供本地搜索，按语言为 `mainSections` 自动生成 `algolia.json`，搜索时才下载。文章可通过 `excludeFromSearch: true` 排除。已有的 Hugo Algolia 输出配置仍然兼容。
 
-```toml
-[outputs]
-home = ["Algolia", "HTML", "RSS"]
-
-[outputFormats.Algolia]
-baseName = "algolia"
-isPlainText = true
-mediaType = "application/json"
-notAlternative = true
-```
-
-这样会在 `public` 文件夹下生成 `algolia.json` 文件，用于 Algolia 搜索。接着你可以使用诸如 `atomic-algolia` 等插件将其上传到 Algolia
-
-同时，在 `params.yml` 中将 `algolia_search.enable` 改为 `true`，并填写相关信息（**注意！这里填写的是Search-Only Key，不允许填写Admin Key！！否则可能被攻击**）
-
-```yaml
-algolia_search:
-  enable: true
-```
+如需启用 Algolia，请在 `algolia_search` 下配置 `enable: true`、`appID`、只读的 `apiKey` 和 `indexName`。远端服务不可用时自动回退到本地搜索，可用 `local_search.enable: false` 关闭回退。
 
 </details>
 <details>
@@ -669,7 +604,7 @@ math: true
 ---
 ```
 
-> 注意不要同时开启 KaTeX 和 MathJax3
+> 注意不要同时开启 KaTeX 和 MathJax
 
 #### KaTeX
 
@@ -681,9 +616,9 @@ math:
     enable: true
 ```
 
-#### MathJax3
+#### MathJax 4
 
-若基于 [MathJax3](https://www.mathjax.org/)，请在 `params.yml` 中将 `math.mathjax.enable` 改为 `true`，并可在 `options` 中添加配置（由于 Hugo 会自动将对象的key转变为全小写，所以配置需要放在一个数组中避免默认行为）
+若基于 [MathJax](https://www.mathjax.org/)，请在 `params.yml` 中将 `math.mathjax.enable` 改为 `true`，并可在 `options` 中添加配置（由于 Hugo 会自动将对象的 key 转变为全小写，配置需要放在数组中避免默认行为）
 
 ```yaml
 math:
@@ -746,17 +681,10 @@ icon_font: 4552607_q6arz11dnbh
 ```yml
 fontawesome:
   high_priority:
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/regular.min.css
-      integrity: sha384-4qYppzjH8EiA+cGdaubu2vL7Rk8WGiqCSj7oRuP1uwtFWkfKNHD20lPfcrbQc8dU
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/solid.min.css
-      integrity: sha384-wbMWab3UDSPm2kvIgVOn/d9KPTecgPU1+Nb3zoQrm/oVu0EkPL6IaKinjbwW0rum
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/regular.min.css
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/solid.min.css
   low_priority:
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/brands.min.css
-      integrity: sha384-KTGeC2hIMzpeQakhsmzB9bZfhCD5xZZCgI1iZH6f/O457SxzlkzTQg/WXFNoi3ih
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/v5-font-face.min.css
-      integrity: sha384-nJ1ThfldViXoLpJ6jlKcP2beas8BMbYq26SG9Hi8cH89bZi4RZ644v7helMCqJxd
-    - src: webcache|@fortawesome/fontawesome-free@7.1.0/css/v4-font-face.min.css
-      integrity: sha384-UlkrhOIvZxJFd4MElSUp7ow6/RUeYKi/orfCZIRRiOENFuQPIAA3T3HjYfmBRhNq
+    - src: cdn_jsdelivr_npm|@fortawesome/fontawesome-free@7.3.1/css/brands.min.css
 ```
 
 </details>
@@ -793,23 +721,36 @@ dark_mode:
 
 旧格式 `dark_mode: {enable: true|false|auto}` 仍然兼容
 
-#### 站点统计
+#### 站点统计与验证
 
-默认关闭，支持百度统计、谷歌统计和微软 Clarity
+默认关闭（仅在生产构建注入），支持百度统计、Google Analytics、Microsoft Clarity、Umami、Cloudflare Web Analytics 与搜索引擎站点验证：
 
 ```yaml
 baidu_analytics: false
 google_analytics: false
 clarity: false
+umami:
+  enable: false
+  src: "https://cloud.umami.is/script.js"
+  website_id: ""
+cloudflare_analytics: false # Token 字符串或 { enable: true, token: "..." }
+
+verification:
+  google: ""
+  bing: ""
+  baidu: ""
 ```
 
-#### Pace 进度条
+#### 图片灯箱与原生中英文间距
 
-默认开启
+默认均开启，可按需在 `params.yml` 关闭：
 
 ```yaml
-pace:
-  enable: true
+lightbox:
+  enable: true # PhotoSwipe 图片灯箱
+
+autospace:
+  enable: true # 原生 CSS text-autospace（已替代 pangu.js）
 ```
 
 #### Firework 鼠标特效
@@ -824,15 +765,6 @@ firework:
 ```
 
 具体配置请查看 [mouse-firework](https://github.com/D-Sketon/mouse-firework)
-
-#### PJAX
-
-默认关闭
-
-```yaml
-pjax:
-  enable: false
-```
 
 #### Service Worker
 
@@ -868,7 +800,12 @@ live2d_widgets:
 默认开启
 
 ```yml
-reimu_cursor: true
+reimu_cursor:
+  enable: true
+  cursor:
+    default: ../images/cursor/reimu-cursor-default.png
+    pointer: ../images/cursor/reimu-cursor-pointer.png
+    text: ../images/cursor/reimu-cursor-text.png
 ```
 
 #### 响应式头图
@@ -889,17 +826,11 @@ banner_srcset:
       media: "(min-width: 800px)"
 ```
 
-#### Quicklink
+#### 原生导航
 
-默认开启，打开后可以在用户停留在页面时预加载链接，提高用户体验
+原生跨文档过渡遵循系统减少动态效果设置，可通过 `navigation.transitions: false` 关闭。quicklink 开关控制浏览器原生预取。
 
-```yml
-quicklink:
-  enable: true
-  timeout: 3000 # 预加载超时时间
-  priority: true # 是否优先加载
-  ignores: [] # 忽略的链接，仅支持字符串数组
-```
+默认关闭预取，设置 `quicklink.enable: true` 可开启。浏览器不支持时仍可正常跳转。
 
 #### 文章版权声明
 
@@ -1009,71 +940,6 @@ sponsor: true # 是否展示赞助二维码？
 ---
 ```
 
-#### 音乐播放器（v0.4.0+）
-
-> 使用前建议先打开 PJAX，否则会出现播放器自动暂停的问题
-
-使用APlayer + Meting（可选）默认关闭
-
-##### 音乐播放器位置（v0.12.1+）
-
-默认在 sidebar 之后
-
-```yml
-player:
-  position: before_sidebar # before_sidebar / after_sidebar / after_widget
-```
-
-##### 纯APlayer
-
-将 `player.aplayer.enable` 设置为 `true`，并在 `player.aplayer.options` 中参考 [APlayer Docs](https://aplayer.js.org/#/home?id=options) 进行配置
-
-```yml
-player:
-  aplayer:
-    enable: true
-    options:
-      audio: [] # audio list
-      fixed:
-      autoplay:
-      loop:
-      order:
-      preload:
-      volume:
-      mutex:
-      listFolded:
-      lrcType:
-```
-
-##### APlayer + Meting
-
-同时将 `player.aplayer.enable` 和 `player.meting.enable` 设置为 `true`，并在 `player.meting.options` 中参考 [Meting Docs](https://github.com/metowolf/MetingJS?tab=readme-ov-file#option) 进行配置，`player.aplayer.options` 为 APlayer 配置
-
-```yml
-player:
-  aplayer:
-    enable: true
-    options:
-      audio: [] # this option will be overwritten by meting
-      fixed:
-      autoplay:
-      loop:
-      order:
-      preload:
-      volume:
-      mutex:
-      listFolded:
-      lrcType:
-  meting:
-    enable: true
-    meting_api: # custom api
-    options:
-      id:
-      server:
-      type:
-      auto:
-```
-
 #### 分享链接/卡片（v0.5.0+）
 
 默认关闭，目前支持 `facebook`、`twitter`、`bluesky`、`linkedin`、`reddit`、`weibo`、`qq`、`weixin`。
@@ -1120,13 +986,13 @@ injector:
   sidebar_end: # 在 </aside> 标签前注入代码
 ```
 
-#### Pangu 自动分割 （v0.7.0+）
+#### 原生中英文自动间距（CSS `text-autospace`）
 
-默认关闭，自动替你在文章中所有的中文字和半角的英文、数字、符号之间插入空白。
+默认开启，使用浏览器原生 CSS `text-autospace: normal` 为中英文之间提供自然间距，无需加载 `pangu.js`：
 
 ```yml
-pangu:
-  enable: false
+autospace:
+  enable: true
 ```
 
 #### 三角徽标（v0.13.2+）
@@ -1146,6 +1012,21 @@ triangle_badge:
 <summary>内置shortcode</summary>
 
 ### 内置shortcode
+
+#### 媒体卡片与播放器短代码
+
+以下短代码均自带对应的 `.xml` RSS 净化模板，不会向订阅源输出 `<script>` 或 `<iframe>`（示例见 [`exampleSite/content/zh-cn/posts/media-shortcodes.md`](./exampleSite/content/zh-cn/posts/media-shortcodes.md)）：
+
+| 短代码 | 用途 | 常用写法 |
+| :--- | :--- | :--- |
+| `gamescore` | 游戏评分卡片（IGN / Metacritic / 用户分） | `{{< gamescore title="Elden Ring" ign="10" mc="96" user="8.2" comment="评价" >}}` |
+| `bilibili` | B 站视频嵌入（支持 BV/av/分 P） | `{{< bilibili BV1Ge411V7E2 2 >}}` 或 `{{< bilibili aid="498363026" p="2" >}}` |
+| `netease` | 网易云音乐外链播放器（歌曲/歌单/专辑） | `{{< netease 526468794 2 >}}` 或 `{{< netease 2265921590 playlist >}}` |
+| `music` | 紧凑音频卡片（iTunes Lookup / 直链音频） | `{{< music 6784582944 jp >}}` 或 `{{< music src="https://..." title="曲名" artist="歌手" >}}` |
+| `douban` | 豆瓣电影 / 读书 / 音乐卡片（构建期抓取） | `{{< douban 1309125 movie >}}` 或 `{{< douban "https://book.douban.com/subject/1007305/" >}}` |
+| `bgm` | Bangumi 番组计划条目卡片（构建期抓取） | `{{< bgm 425998 >}}` 或 `{{< bgm "https://bgm.tv/subject/425998" >}}` |
+| `steam` | Steam 商店卡片（随站点语言拉取） | `{{< steam 1245620 >}}` 或 `{{< steam "https://store.steampowered.com/app/1245620/" >}}` |
+| `tmdb` | TMDB 影视卡片（需环境变量 `TMDB_API_KEY`） | `{{< tmdb movie 157336 >}}` 或 `{{< tmdb "https://www.themoviedb.org/tv/1399" >}}` |
 
 #### friendsLink 友链卡片
 
@@ -1254,6 +1135,16 @@ Tab content
 
 #### gallery 照片墙 (v0.14.0+)
 
+在正文的同一段落中直接连续书写两张及以上 Markdown 图片（中间不空行），主题会自动将其渲染为响应式照片墙，保留原图 `alt` 与 PhotoSwipe 灯箱支持：
+
+```markdown
+![alt text 1](image_url1)
+![alt text 2](image_url2)
+![alt text 3](image_url3)
+```
+
+如需独立单图展示，在图片之间保留空行即可；同时也继续兼容原有的 `gallery` 短代码写法：
+
 ```markdown
 {{< gallery >}}
 ![alt text](image_url1)
@@ -1261,8 +1152,6 @@ Tab content
 ...
 {{< /gallery >}}
 ```
-
-将多张图片以照片墙的形式展示出来，支持自动排列和响应式布局。
 
 #### grid 网格布局 (v0.14.1+)
 
@@ -1579,10 +1468,10 @@ hugo-theme-reimu 的 `vendor` 结构非常灵活，其支持以下几种形式�
 
 ```yaml
 js:
-  clipboard: # 使用 SRI 校验
-    src: webcache|clipboard@2.0.11/dist/clipboard.min.js
-    integrity: sha384-J08i8An/QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q
-  lazysizes: webcache|lazysizes@5.3.2/lazysizes.min.js # 不使用 SRI 校验
+  motion: # 使用 SRI 校验
+    src: cdn_jsdelivr_npm|motion@15.0.3/dist/motion.js
+    integrity: sha384-rVNbiu5RyqVMla9qSIxxjT+ZfjWVul+pERGTqwEBgQRRHfZT+2md5BvDpQ11LFIs
+  mermaid: cdn_jsdelivr_npm|mermaid@13.0.0/dist/mermaid.min.js # 不使用 SRI 校验
 ```
 
 以上两种形式均支持，建议对外部 CDN 资源使用 SRI 校验，以确保资源的完整性。
@@ -1621,6 +1510,9 @@ js:
 
 ## 贡献者
 
+- **分支维护与二次开发**：[@techstay](https://github.com/techstay)（[techstay/hugo-theme-reimu](https://github.com/techstay/hugo-theme-reimu)）
+- **原版主题贡献者**：
+
 [![](https://contributors-img.web.app/image?repo=D-Sketon/hugo-theme-reimu)](https://github.com/D-Sketon/hugo-theme-reimu/graphs/contributors)
 
 ## 赞助 💘
@@ -1630,3 +1522,19 @@ js:
 ## 许可
 
 MIT
+
+## 部署与依赖检查
+
+在站点参数中配置 `adsense.enable` 和 `adsense.client` 即可启用广告，请移除原先手工注入的广告代码。预览构建设置 `HUGO_DEPLOY_ENV=preview` 可停用广告、分析和访客统计。
+
+在已构建的站点根目录运行 `node <主题目录>/scripts/sync-algolia.mjs --dry-run` 检查索引。仅在私密部署环境中配置 `ALGOLIA_APP_ID` 和 `ALGOLIA_WRITE_API_KEY`。自动写入仅在 Vercel、Netlify 的生产环境或其他显式设置 `ALGOLIA_SYNC_PRODUCTION=true` 的环境中执行。`--force` 用于手动强制上传。
+
+在主题根目录运行 `node scripts/check-dependencies.mjs` 可检查 npm 版本和 CDN 完整性。每周检查任务只报告差异，不会自动发布。
+
+运行 `node scripts/check-dependencies.mjs --site ../my-blog` 可以同时检查站点 YAML 和 TOML 中的 CDN 版本。直接依赖弃用、版本冲突、版本落后或完整性校验失败会导致检查失败。两年未发布稳定版、可替换的兼容库和过旧的子依赖声明只触发提示。子依赖检查依据包声明，无法确定预构建文件中的实际版本。
+
+模块部署可参考 `examples/vercel.json`。按需合并 `examples/markup.toml`，仅对可信内容开启原始 HTML。在站点目录执行 `node <主题目录>/scripts/build.mjs --dry-run` 可构建并校验 `public/search-manifest.json`，不会上传数据。只有已启用的索引进入清单。上传密钥需允许复制设置、同义词和规则，写入、移动临时索引及清理失败的临时索引。
+
+在主题目录执行 `node tests/site.mjs` 时设置 `BROWSER_TEST=1`，可通过 uv 和 Playwright 运行 Chrome 测试。
+
+在站点目录运行 `node <主题目录>/scripts/media-search.mjs --help` 查询媒体卡片用法。Waline 表情支持包名或完整地址。把 `MERMAID_FIXTURE` 指向当前固定版本的 Mermaid 文件可离线测试图表。

@@ -1,0 +1,52 @@
+baseURL = "https://example.org/"
+title = "Reimu Showcase"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+hasCJKLanguage = true
+enableRobotsTXT = true
+
+[pagination]
+pagerSize = 2
+
+[security]
+  [security.funcs]
+    getenv = ['^HUGO_', '^CI$', '^TMDB_API_KEY$']
+  [security.http]
+    urls = ['(?i)^https?://[a-z0-9]', '! (?i)^https?://\d+\.', '! (?i)localhost', '! (?i)^https?://[^/?#]*@']
+
+[languages]
+  [languages.en]
+    label = "English"
+    locale = "en-US"
+    weight = 1
+    contentDir = "content/en"
+    title = "Reimu Showcase"
+    [languages.en.params]
+      description = "Bilingual feature showcase and regression suite for hugo-theme-reimu."
+      [languages.en.params.subtitle]
+        text = "Welcome to Reimu Showcase"
+        [languages.en.params.subtitle.typing]
+          enable = true
+          strings = [
+            "Welcome to Reimu Showcase",
+            "Modern Hugo blog theme with zero-config defaults",
+            "Write content, toggle features via config"
+          ]
+
+  [languages.zh-cn]
+    label = "简体中文"
+    locale = "zh-CN"
+    weight = 2
+    contentDir = "content/zh-cn"
+    title = "Reimu 示例站"
+    [languages.zh-cn.params]
+      description = "hugo-theme-reimu 的中英双语全功能示例与回归测试站点。"
+      [languages.zh-cn.params.subtitle]
+        text = "欢迎来到 Reimu 示例站"
+        [languages.zh-cn.params.subtitle.typing]
+          enable = true
+          strings = [
+            "欢迎来到 Reimu 示例站",
+            "开箱即用的现代 Hugo 博客主题",
+            "专注内容写作，按需配置开关"
+          ]

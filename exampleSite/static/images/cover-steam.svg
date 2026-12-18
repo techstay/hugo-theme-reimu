@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <linearGradient id="steam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2838"/>
+      <stop offset="100%" stop-color="#2a475e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" fill="url(#steam)"/>
+  <circle cx="145" cy="150" r="64" fill="#66c0f4" opacity="0.22"/>
+  <circle cx="145" cy="150" r="36" fill="none" stroke="#66c0f4" stroke-width="10"/>
+  <text x="245" y="142" font-family="system-ui, sans-serif" font-size="34" font-weight="700" fill="#ffffff">STEAM DEMO</text>
+  <text x="245" y="182" font-family="system-ui, sans-serif" font-size="20" fill="#c7d5e0">Offline Wide Header Cover</text>
+</svg>

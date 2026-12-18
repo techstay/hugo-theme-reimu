@@ -1,0 +1,20 @@
+- name: Hugo
+  url: https://gohugo.io/
+  desc: The world's fastest framework for building websites.
+  image: /images/gallery-shrine.svg
+  badge: SSG
+  remark: Official documentation and release notes
+
+- name: Reimu Theme
+  url: https://github.com/techstay/hugo-theme-reimu
+  desc: Hakurei Reimu inspired modern Hugo theme with built-in media shortcodes.
+  image: /images/gallery-dawn.svg
+  badge: Theme
+  remark: Source repository and issue tracker
+
+- name: KeyStack Theme
+  url: https://github.com/techstay/hugo-theme-keystack
+  desc: Minimalist multilingual technical blog theme for Hugo.
+  image: /images/gallery-night.svg
+  badge: Sibling
+  remark: Companion theme for engineering notes
