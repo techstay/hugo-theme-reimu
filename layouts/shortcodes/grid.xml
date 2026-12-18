@@ -1,0 +1,18 @@
+{{- $raw := .Inner -}}
+{{- $normalized := replaceRE `<!--\s*cell\s*-->` `<!--cell-->` $raw -}}
+{{- $parts := split $normalized "<!--cell-->" -}}
+{{- $cells := slice -}}
+{{- range $parts -}}
+  {{- $trimmed := trim . " \t\r\n" -}}
+  {{- if gt (len $trimmed) 0 -}}
+    {{- $cells = $cells | append $trimmed -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq (len $cells) 0 -}}
+  {{- $cells = slice (trim .Inner " \t\r\n") -}}
+{{- end -}}
+<div class="reimu-grid">
+  {{- range $cells -}}
+    <div class="grid-cell">{{ . | markdownify }}</div>
+  {{- end -}}
+</div>

@@ -1,0 +1,13 @@
+{{- $content := .Inner | .Page.RenderString -}}
+{{- range findRE `<img[^>]+src=["']([^"']+)["'][^>]*>` $content -}}
+  {{- $srcMatch := . | findRE `src=["']([^"']+)["']` -}}
+  {{- if $srcMatch -}}
+    {{- $url := index $srcMatch 0 | replaceRE `src=["'](.+)["']` "$1" -}}
+    {{- $alt := "" -}}
+    {{- $altMatch := . | findRE `alt=["']([^"']*)["']` -}}
+    {{- if $altMatch -}}
+      {{- $alt = index $altMatch 0 | replaceRE `alt=["'](.*)["']` "$1" -}}
+    {{- end -}}
+<p><img src="{{ $url | absURL }}" alt="{{ $alt }}" /></p>
+  {{- end -}}
+{{- end -}}

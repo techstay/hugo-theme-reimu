@@ -1,0 +1,64 @@
+{{- /* NetEase Cloud Music embed shortcode (Reimu-styled).
+     Usage:
+       {{< netease 526468794 >}}
+       {{< netease 526468794 2 >}}
+       {{< netease 2265921590 playlist >}}
+       {{< netease id="526468794" type="song" auto="0" height="66" >}}
+*/ -}}
+{{- $id := "" -}}
+{{- $rawType := "2" -}}
+{{- $auto := 0 -}}
+{{- $customHeight := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $id = .Get "id" | default "" -}}
+  {{- if isset .Params "type" -}}{{- $rawType = printf "%v" (.Get "type") -}}{{- end -}}
+  {{- if isset .Params "auto" -}}{{- $auto = .Get "auto" -}}{{- end -}}
+  {{- if isset .Params "autoplay" -}}{{- $auto = .Get "autoplay" -}}{{- end -}}
+  {{- if isset .Params "height" -}}{{- $customHeight = printf "%v" (.Get "height") -}}{{- end -}}
+{{- else -}}
+  {{- if gt (len .Params) 0 -}}{{- $id = printf "%v" (.Get 0) -}}{{- end -}}
+  {{- if gt (len .Params) 1 -}}{{- $rawType = printf "%v" (.Get 1) -}}{{- end -}}
+  {{- if gt (len .Params) 2 -}}{{- $auto = .Get 2 -}}{{- end -}}
+  {{- if gt (len .Params) 3 -}}{{- $customHeight = printf "%v" (.Get 3) -}}{{- end -}}
+{{- end -}}
+
+{{- $id = strings.TrimSpace $id -}}
+{{- $typeKey := lower (strings.TrimSpace $rawType) -}}
+{{- $typeMap := dict
+  "0" "0" "playlist" "0"
+  "1" "1" "album" "1"
+  "2" "2" "song" "2"
+  "3" "3" "program" "3"
+  "4" "4" "djradio" "4"
+-}}
+{{- $typeCode := index $typeMap $typeKey | default "2" -}}
+
+{{- $defaultHeight := 66 -}}
+{{- if or (eq $typeCode "0") (eq $typeCode "1") (eq $typeCode "4") -}}
+  {{- $defaultHeight = 430 -}}
+{{- end -}}
+
+{{- $playerHeight := $defaultHeight -}}
+{{- $customHeight = strings.TrimSpace $customHeight -}}
+{{- if gt (len (findRE "^[1-9][0-9]*$" $customHeight)) 0 -}}
+  {{- $playerHeight = int $customHeight -}}
+{{- end -}}
+{{- $iframeHeight := add $playerHeight 20 -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $id)) 0 -}}
+  {{- $query := querify "type" $typeCode "id" $id "auto" $auto "height" $playerHeight -}}
+  <div class="music-wrapper netease-wrapper">
+    <iframe
+      src="https://music.163.com/outchain/player?{{ $query | safeURL }}"
+      title="NetEase Cloud Music {{ $id }}"
+      loading="lazy"
+      style="height:{{ $iframeHeight }}px;"
+    ></iframe>
+  </div>
+{{- else -}}
+  {{- warnf "netease shortcode: invalid music id %q at %s" $id .Position -}}
+  <div class="netease-error media-card-error">
+    <p>NetEase Cloud Music ID error: <code>{{ $id }}</code></p>
+  </div>
+{{- end -}}

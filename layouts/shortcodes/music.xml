@@ -1,0 +1,62 @@
+{{- $rawInput := "" -}}
+{{- $country := "" -}}
+{{- $title := "" -}}
+{{- $artist := "" -}}
+{{- $audio := "" -}}
+{{- $link := "" -}}
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default "" -}}
+  {{- $country = .Get "country" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $artist = .Get "artist" | default "" -}}
+  {{- $audio = .Get "src" | default (.Get "audio") | default "" -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- if gt (len .Params) 0 -}}{{- $rawInput = printf "%v" (.Get 0) -}}{{- end -}}
+  {{- if gt (len .Params) 1 -}}{{- $country = printf "%v" (.Get 1) -}}{{- end -}}
+{{- end -}}
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $country = lower (strings.TrimSpace (printf "%v" $country)) -}}
+{{- $audio = strings.TrimSpace (printf "%v" $audio) -}}
+{{- $link = strings.TrimSpace (printf "%v" $link) -}}
+{{- $id := "" -}}
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- if not $country -}}
+    {{- $cMatch := findRE "music\\.apple\\.com/([a-zA-Z]{2})/" $rawInput 1 -}}
+    {{- if gt (len $cMatch) 0 -}}
+      {{- $country = lower (replaceRE ".*music\\.apple\\.com/([a-zA-Z]{2})/.*" "$1" (index $cMatch 0)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $iMatch := findRE "[?&]i=([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $iMatch) 0 -}}
+    {{- $id = replaceRE ".*[?&]i=([0-9]+).*" "$1" (index $iMatch 0) -}}
+  {{- else -}}
+    {{- $sMatch := findRE "/([0-9]+)(?:\\?|$)" $rawInput 1 -}}
+    {{- if gt (len $sMatch) 0 -}}
+      {{- $id = replaceRE ".*/([0-9]+)(?:\\?|$).*" "$1" (index $sMatch 0) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (not $link) (strings.HasPrefix $rawInput "http") -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $link -}}
+  {{- if $id -}}
+    {{- if $country -}}
+      {{- $link = printf "https://music.apple.com/%s/song/%s" $country $id -}}
+    {{- else -}}
+      {{- $link = printf "https://music.apple.com/song/%s" $id -}}
+    {{- end -}}
+  {{- else if $audio -}}
+    {{- $link = $audio -}}
+  {{- end -}}
+{{- end -}}
+{{- $label := $title | default (cond (ne $id "") (printf "Music #%s" $id) (cond (ne $link "") $link "Audio Track")) -}}
+{{- if $artist -}}{{- $label = printf "%s - %s" $label $artist -}}{{- end -}}
+{{- if or (strings.HasPrefix $link "http://") (strings.HasPrefix $link "https://") (strings.HasPrefix $link "/") -}}
+<p><a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a></p>
+{{- else -}}
+<p>{{ $label }}</p>
+{{- end -}}

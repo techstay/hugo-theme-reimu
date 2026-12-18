@@ -1,0 +1,151 @@
+{{- /* Bangumi subject card shortcode (Reimu-styled, build-time API v0 fetch with graceful fallback).
+     Usage:
+       {{< bgm 253 >}}
+       {{< bgm "https://bgm.tv/subject/253" >}}
+       {{< bgm id="253" title="星际牛仔" rating="9.1" subtitle="1998-10-23 · 动画" >}}
+*/ -}}
+{{- $rawInput := "" -}}
+{{- $title := "" -}}
+{{- $subtitle := "" -}}
+{{- $cover := "" -}}
+{{- $rating := "" -}}
+{{- $ratingCount := "" -}}
+{{- $typeLabel := "" -}}
+{{- $link := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $subtitle = .Get "subtitle" | default (.Get "meta") | default "" -}}
+  {{- $cover = .Get "cover" | default "" -}}
+  {{- $rating = printf "%v" (.Get "rating" | default "") -}}
+  {{- $ratingCount = printf "%v" (.Get "count" | default "") -}}
+  {{- $typeLabel = .Get "type" | default "" -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- $rawInput = .Get 0 | default "" -}}
+{{- end -}}
+
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $id := "" -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- $urlMatch := findRE "(?:bgm\\.tv|bangumi\\.tv)/subject/([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $urlMatch) 0 -}}
+    {{- $id = replaceRE ".*(?:bgm\\.tv|bangumi\\.tv)/subject/([0-9]+).*" "$1" (index $urlMatch 0) -}}
+  {{- end -}}
+  {{- if not $link -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $typeMap := dict
+  "1" (i18n "media.bgm_book")
+  "2" (i18n "media.bgm_anime")
+  "3" (i18n "media.bgm_music")
+  "4" (i18n "media.bgm_game")
+  "6" (i18n "media.bgm_real")
+-}}
+
+{{- if $id -}}
+  {{- if not $link -}}
+    {{- $link = printf "https://bgm.tv/subject/%s" $id -}}
+  {{- end -}}
+
+  {{- if not (and $title $subtitle) -}}
+    {{- $apiURL := printf "https://api.bgm.tv/v0/subjects/%s" $id -}}
+    {{- $siteRef := .Site.BaseURL | default "https://github.com/techstay/hugo-theme-reimu" -}}
+    {{- $opts := dict "headers" (dict "User-Agent" (printf "hugo-theme-reimu/1.0 (%s)" $siteRef)) -}}
+
+    {{- with try (resources.GetRemote $apiURL $opts) -}}
+      {{- with .Err -}}
+        {{- warnf "bgm shortcode: failed to fetch %s (%v)" $apiURL . -}}
+      {{- else with .Value -}}
+        {{- $data := . | transform.Unmarshal -}}
+        {{- if not $title -}}
+          {{- $title = $data.name_cn | default $data.name | default "" -}}
+        {{- end -}}
+        {{- if not $typeLabel -}}
+          {{- $typeKey := printf "%v" ($data.type | default 0) -}}
+          {{- $typeLabel = index $typeMap $typeKey | default "Bangumi" -}}
+        {{- end -}}
+        {{- if and (not $cover) $data.images -}}
+          {{- $cover = $data.images.common | default $data.images.medium | default $data.images.large | default "" -}}
+        {{- end -}}
+        {{- if and (not $rating) $data.rating -}}
+          {{- if gt ($data.rating.score | float) 0 -}}
+            {{- $rating = printf "%.1f" ($data.rating.score | float) -}}
+          {{- end -}}
+          {{- if and (not $ratingCount) $data.rating.total -}}
+            {{- $ratingCount = printf "%v" $data.rating.total -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $subtitle -}}
+          {{- $parts := slice -}}
+          {{- if $data.date -}}
+            {{- $parts = $parts | append $data.date -}}
+          {{- end -}}
+          {{- if and $data.name $data.name_cn (ne $data.name $data.name_cn) -}}
+            {{- $parts = $parts | append $data.name -}}
+          {{- end -}}
+          {{- if $data.platform -}}
+            {{- $parts = $parts | append $data.platform -}}
+          {{- end -}}
+          {{- $subtitle = delimit $parts " / " -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $typeLabel -}}
+    {{- $typeLabel = "Bangumi" -}}
+  {{- end -}}
+  {{- if not $title -}}
+    {{- $title = printf "Bangumi #%s" $id -}}
+  {{- end -}}
+  {{- if not $subtitle -}}
+    {{- $subtitle = $link -}}
+  {{- end -}}
+
+  <div class="post-link-card-wrap">
+    <div class="post-link-card media-card bgm-card">
+      <a href="{{ $link }}" title="{{ $title }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+      {{- if $cover -}}
+        <div class="post-link-card-cover-wrap">
+          <img
+            src="{{ $cover | relURL }}"
+            class="no-lightbox"
+            loading="lazy"
+            decoding="async"
+            title="{{ $title }}"
+            alt="{{ $title }}"
+          />
+        </div>
+      {{- end -}}
+      <div class="post-link-card-item-wrap">
+        <div class="post-link-card-title">
+          <span>{{ $title }}</span>
+          <span class="media-card-badge is-bgm">{{ $typeLabel }}</span>
+        </div>
+        {{- if $rating -}}
+          <div class="media-card-rating">
+            <span class="media-card-star">★ {{ $rating }}</span>
+            {{- if $ratingCount -}}
+              <span class="media-card-count">({{ $ratingCount }} {{ i18n "media.bgm_ratings" }})</span>
+            {{- end -}}
+          </div>
+        {{- end -}}
+        <div class="post-link-card-excerpt">
+          {{ $subtitle }}
+        </div>
+      </div>
+    </div>
+  </div>
+{{- else -}}
+  {{- warnf "bgm shortcode: invalid subject id %q at %s" $rawInput .Position -}}
+  <div class="bgm-error media-card-error">
+    <p>Bangumi ID error: <code>{{ $rawInput }}</code></p>
+  </div>
+{{- end -}}

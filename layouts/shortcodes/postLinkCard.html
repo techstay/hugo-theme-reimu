@@ -41,8 +41,8 @@
         {{ $displayTitle }}
       </div>
       <div class="post-link-card-excerpt">
-        {{- if $page.Params.description -}}
-          {{- $page.Params.description | plainify | truncate 100 -}}
+        {{- if $page.Description -}}
+          {{- $page.Description | plainify | truncate 100 -}}
         {{- else if $page.Summary -}}
           {{- $page.Summary | plainify | truncate 100 -}}
         {{- else -}}

@@ -1,0 +1,18 @@
+{{- $raw := .Inner -}}
+{{- $delim := "§§TAB§§" -}}
+{{- $prepared := replace $raw "<!-- tab" (print $delim "<!-- tab") -}}
+{{- $chunks := split $prepared $delim -}}
+{{- range $i, $c := $chunks -}}
+  {{- if gt $i 0 -}}
+    {{- $header := (replaceRE `(?s)^<!--\s*tab\s*(.*?)\s*-->.*` "$1" $c) | strings.TrimSpace -}}
+    {{- if ne $header "" -}}
+      {{- $parts := split $header "@" -}}
+      {{- $caption := cond (gt (len $parts) 1) (delimit (first (sub (len $parts) 1) $parts) "@") $header -}}
+      {{- $bodyRaw := (replaceRE `(?s)^<!--\s*tab\s*(.*?)\s*-->` "" $c) -}}
+      <div class="tab-pane">
+        {{- if strings.TrimSpace $caption -}}<p><strong>{{ $caption }}</strong></p>{{- end -}}
+        {{ $bodyRaw | markdownify | strings.TrimSpace }}
+      </div>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

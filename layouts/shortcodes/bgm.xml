@@ -1,0 +1,15 @@
+{{- $raw := cond .IsNamedParams (.Get "url" | default (.Get "id") | default "") (.Get 0 | default "") | printf "%v" | strings.TrimSpace -}}
+{{- $title := cond .IsNamedParams (.Get "title" | default "") "" -}}
+{{- $id := "" -}}
+{{- if findRE "^[0-9]+$" $raw -}}
+  {{- $id = $raw -}}
+{{- else -}}
+  {{- $m := findRE "(?:bgm\\.tv|bangumi\\.tv)/subject/([0-9]+)" $raw 1 -}}
+  {{- if gt (len $m) 0 -}}
+    {{- $id = replaceRE ".*(?:bgm\\.tv|bangumi\\.tv)/subject/([0-9]+).*" "$1" (index $m 0) -}}
+  {{- end -}}
+{{- end -}}
+{{- $link := cond (ne $id "") (printf "https://bgm.tv/subject/%s" $id) $raw -}}
+{{- if $link -}}
+<p><a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ $title | default (cond (ne $id "") (printf "Bangumi #%s" $id) $link) }}</a></p>
+{{- end -}}

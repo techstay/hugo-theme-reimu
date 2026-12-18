@@ -301,6 +301,7 @@ a, .main-nav-icon, .popup-btn-close, button {
 {{ (resources.Get "css/partials/post.scss").Content }}
 {{ (resources.Get "css/partials/pagination.scss").Content }}
 {{ (resources.Get "css/partials/article.scss").Content }}
+{{ (resources.Get "css/gallery.scss").Content }}
 {{ (resources.Get "css/partials/highlight.scss").Content }}
 {{ (resources.Get "css/partials/sponsor.scss").Content }}
 {{ (resources.Get "css/partials/comment.scss").Content }}

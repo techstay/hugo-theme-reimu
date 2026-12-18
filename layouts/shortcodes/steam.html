@@ -1,0 +1,167 @@
+{{- /* Steam game card shortcode (Reimu-styled, build-time Store API fetch with graceful fallback).
+     Usage:
+       {{< steam 1245620 >}}
+       {{< steam "https://store.steampowered.com/app/1245620/" >}}
+       {{< steam id="1245620" title="艾尔登法环" review="特别好评 (92%)" mc="94" subtitle="2022-02-25 · 动作 / 角色扮演" >}}
+*/ -}}
+{{- $rawInput := "" -}}
+{{- $title := "" -}}
+{{- $subtitle := "" -}}
+{{- $cover := "" -}}
+{{- $review := "" -}}
+{{- $mc := "" -}}
+{{- $link := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default (.Get "appid") | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $subtitle = .Get "subtitle" | default (.Get "meta") | default "" -}}
+  {{- $cover = .Get "cover" | default "" -}}
+  {{- $review = .Get "review" | default "" -}}
+  {{- $mc = printf "%v" (.Get "mc" | default "") -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- $rawInput = .Get 0 | default "" -}}
+{{- end -}}
+
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $id := "" -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- $urlMatch := findRE "store\\.steampowered\\.com/app/([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $urlMatch) 0 -}}
+    {{- $id = replaceRE ".*store\\.steampowered\\.com/app/([0-9]+).*" "$1" (index $urlMatch 0) -}}
+  {{- end -}}
+  {{- if not $link -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $id -}}
+  {{- if not $link -}}
+    {{- $link = printf "https://store.steampowered.com/app/%s/" $id -}}
+  {{- end -}}
+
+  {{- $langKey := lower .Site.Language.Locale -}}
+  {{- $steamLangMap := dict "zh-cn" "schinese" "zh-hans" "schinese" "zh-tw" "tchinese" "zh-hk" "tchinese" "zh-hant" "tchinese" "ja" "japanese" "ja-jp" "japanese" "pt-br" "brazilian" "en" "english" "en-us" "english" -}}
+  {{- $steamLang := index $steamLangMap $langKey | default "english" -}}
+  {{- $manualOffline := and $title $subtitle -}}
+  {{- if not $manualOffline -}}
+    {{- $apiURL := printf "https://store.steampowered.com/api/appdetails?appids=%s&l=%s" $id $steamLang -}}
+    {{- $opts := dict "headers" (dict "User-Agent" "Mozilla/5.0") -}}
+
+    {{- with try (resources.GetRemote $apiURL $opts) -}}
+      {{- with .Err -}}
+        {{- warnf "steam shortcode: failed to fetch %s (%v)" $apiURL . -}}
+      {{- else with .Value -}}
+        {{- $root := . | transform.Unmarshal -}}
+        {{- $entry := index $root $id -}}
+        {{- if and $entry $entry.success $entry.data -}}
+          {{- $data := $entry.data -}}
+          {{- if not $title -}}
+            {{- $title = $data.name | default "" -}}
+          {{- end -}}
+          {{- if not $cover -}}
+            {{- $cover = $data.header_image | default "" -}}
+          {{- end -}}
+          {{- if and (not $mc) $data.metacritic $data.metacritic.score -}}
+            {{- $mc = printf "%v" $data.metacritic.score -}}
+          {{- end -}}
+          {{- if not $subtitle -}}
+            {{- $parts := slice -}}
+            {{- if and $data.release_date $data.release_date.date -}}
+              {{- $parts = $parts | append $data.release_date.date -}}
+            {{- end -}}
+            {{- if $data.genres -}}
+              {{- $gNames := slice -}}
+              {{- range first 3 $data.genres -}}
+                {{- $gNames = $gNames | append .description -}}
+              {{- end -}}
+              {{- if gt (len $gNames) 0 -}}
+                {{- $parts = $parts | append (delimit $gNames " / ") -}}
+              {{- end -}}
+            {{- end -}}
+            {{- if $data.developers -}}
+              {{- $parts = $parts | append (index $data.developers 0) -}}
+            {{- end -}}
+            {{- $subtitle = delimit $parts " · " -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if and (not $review) (not $manualOffline) -}}
+    {{- $storeURL := printf "https://store.steampowered.com/app/%s/?l=%s" $id $steamLang -}}
+    {{- $storeOpts := dict
+      "headers" (dict
+        "User-Agent" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        "Cookie" "birthtime=568022401; lastagecheckage=1-0-1988; wants_mature_content=1"
+      )
+    -}}
+    {{- with try (resources.GetRemote $storeURL $storeOpts) -}}
+      {{- with .Err -}}
+        {{- warnf "steam shortcode: failed to fetch review summary %s (%v)" $storeURL . -}}
+      {{- else with .Value -}}
+        {{- $html := .Content -}}
+        {{- $m := findRE `(?s)<span class="game_review_summary[^"]*" itemprop="description">([^<]+)</span>\s*<span class="responsive_hidden">\s*\(([^)]+)\)` $html 1 -}}
+        {{- if gt (len $m) 0 -}}
+          {{- $summary := replaceRE `(?s).*<span class="game_review_summary[^"]*" itemprop="description">([^<]+)</span>.*` "$1" (index $m 0) -}}
+          {{- $count := replaceRE `(?s).*<span class="responsive_hidden">\s*\(([^)]+)\).*` "$1" (index $m 0) -}}
+          {{- $review = printf "%s (%s %s)" (strings.TrimSpace $summary) (strings.TrimSpace $count) (i18n "media.steam_reviews") -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $title -}}
+    {{- $title = printf "Steam App #%s" $id -}}
+  {{- end -}}
+  {{- if not $subtitle -}}
+    {{- $subtitle = $link -}}
+  {{- end -}}
+
+  <div class="post-link-card-wrap">
+    <div class="post-link-card media-card steam-card">
+      <a href="{{ $link }}" title="{{ $title }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+      {{- if $cover -}}
+        <div class="post-link-card-cover-wrap is-wide">
+          <img
+            src="{{ $cover | relURL }}"
+            class="no-lightbox"
+            loading="lazy"
+            decoding="async"
+            title="{{ $title }}"
+            alt="{{ $title }}"
+          />
+        </div>
+      {{- end -}}
+      <div class="post-link-card-item-wrap">
+        <div class="post-link-card-title">
+          <span>{{ $title }}</span>
+          <span class="media-card-badge is-steam">Steam</span>
+        </div>
+        {{- if or $review $mc -}}
+          <div class="media-card-rating">
+            {{- if $review -}}
+              <span class="media-card-steam-review">{{ $review }}</span>
+            {{- end -}}
+            {{- if $mc -}}
+              <span class="media-card-mc" style="background:#66cc33;">MC {{ $mc }}</span>
+            {{- end -}}
+          </div>
+        {{- end -}}
+        <div class="post-link-card-excerpt">
+          {{ $subtitle }}
+        </div>
+      </div>
+    </div>
+  </div>
+{{- else -}}
+  {{- warnf "steam shortcode: invalid appid %q at %s" $rawInput .Position -}}
+  <div class="steam-error media-card-error">
+    <p>Steam AppID error: <code>{{ $rawInput }}</code></p>
+  </div>
+{{- end -}}

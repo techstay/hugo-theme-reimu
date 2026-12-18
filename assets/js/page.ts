@@ -81,6 +81,230 @@ _$$(
   }
 });
 
+// gallery (auto consecutive images + shortcode)
+(() => {
+  interface GalleryItem {
+    el: HTMLDivElement;
+    img: HTMLImageElement;
+    link: HTMLAnchorElement | null;
+    aspectRatio: number;
+  }
+
+  const EXCLUDED_GALLERY_CONTAINERS =
+    ".gallery-wall, .friend-item-wrap, .post-link-card, .reimu-music-card, .gamescore-card, .douban-card, .bgm-card, .steam-card, .tmdb-card, table, figcaption";
+
+  const extractConsecutiveImages = (
+    p: HTMLParagraphElement,
+  ): HTMLImageElement[] | null => {
+    if (p.closest(EXCLUDED_GALLERY_CONTAINERS)) return null;
+    const imgs: HTMLImageElement[] = [];
+    for (const node of Array.from(p.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.textContent && node.textContent.trim() !== "") return null;
+      } else if (node.nodeType === Node.COMMENT_NODE) {
+        continue;
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as HTMLElement;
+        if (el.tagName === "BR") continue;
+        if (el.tagName === "IMG") {
+          const img = el as HTMLImageElement;
+          if (
+            img.classList.contains("no-gallery") ||
+            !img.getAttribute("src")
+          ) {
+            return null;
+          }
+          imgs.push(img);
+        } else {
+          return null;
+        }
+      } else {
+        return null;
+      }
+    }
+    return imgs.length >= 2 ? imgs : null;
+  };
+
+  _$$(".article-entry p").forEach((p) => {
+    const imgs = extractConsecutiveImages(p);
+    if (!imgs) return;
+    const wall = document.createElement("div");
+    wall.className = "gallery-wall";
+    wall.dataset.reimuGallery = "auto";
+    imgs.forEach((img) => wall.appendChild(img));
+    p.replaceWith(wall);
+  });
+
+  const initGalleryWall = (wall: HTMLElement) => {
+    if (wall.dataset.galleryReady === "true") return;
+    const sourceImgs = Array.from(wall.querySelectorAll("img")).filter((img) =>
+      Boolean(img.getAttribute("src") || img.src),
+    );
+    if (!sourceImgs.length) return;
+    wall.dataset.galleryReady = "true";
+
+    const lightboxEnabled = window.siteConfig?.lightbox !== false;
+    let layoutTimer: number | undefined;
+    let lastWidth = 0;
+
+    const getDimensions = (img: HTMLImageElement) => {
+      const width =
+        img.naturalWidth || Number(img.getAttribute("width")) || 0;
+      const height =
+        img.naturalHeight || Number(img.getAttribute("height")) || 0;
+      return { width, height };
+    };
+
+    const items: GalleryItem[] = sourceImgs.map((img) => {
+      const itemEl = document.createElement("div");
+      itemEl.className = "photo-item";
+
+      let link: HTMLAnchorElement | null = null;
+      if (lightboxEnabled && !img.classList.contains("no-lightbox")) {
+        link = document.createElement("a");
+        link.href = img.currentSrc || img.getAttribute("src") || img.src;
+        link.target = "_blank";
+        link.className = "article-gallery-item";
+        link.appendChild(img);
+        itemEl.appendChild(link);
+      } else {
+        itemEl.appendChild(img);
+      }
+
+      const { width, height } = getDimensions(img);
+      const item: GalleryItem = {
+        el: itemEl,
+        img,
+        link,
+        aspectRatio: width > 0 && height > 0 ? width / height : 4 / 3,
+      };
+
+      const syncMeta = () => {
+        const dims = getDimensions(img);
+        if (dims.width > 0 && dims.height > 0) {
+          item.aspectRatio = dims.width / dims.height;
+          if (item.link) {
+            item.link.href = img.currentSrc || img.src;
+            item.link.dataset.pswpWidth = String(dims.width);
+            item.link.dataset.pswpHeight = String(dims.height);
+          }
+        }
+      };
+
+      syncMeta();
+      if (!img.complete || img.naturalWidth === 0) {
+        img.addEventListener(
+          "load",
+          () => {
+            syncMeta();
+            scheduleLayout(60);
+          },
+          { once: true },
+        );
+      }
+
+      return item;
+    });
+
+    const renderLayout = () => {
+      const screenWidth =
+        wall.clientWidth ||
+        wall.offsetWidth ||
+        Math.max(window.innerWidth - 40, 280);
+      lastWidth = screenWidth;
+
+      const isNarrow = screenWidth < 480;
+      const targetRowHeight = isNarrow ? 150 : 200;
+      const minRowHeight = isNarrow ? 110 : 140;
+      const maxRowHeight = isNarrow ? 240 : 320;
+      const gap = 10;
+      const maxPerRow = 4;
+
+      const rows: GalleryItem[][] = [];
+      let row: GalleryItem[] = [];
+      let rowWidth = 0;
+
+      items.forEach((item) => {
+        const scaledWidth = targetRowHeight * item.aspectRatio;
+        const nextWidth = row.length ? rowWidth + gap + scaledWidth : scaledWidth;
+        if (row.length === 0 || (nextWidth <= screenWidth && row.length < maxPerRow)) {
+          row.push(item);
+          rowWidth = nextWidth;
+        } else {
+          rows.push(row);
+          row = [item];
+          rowWidth = scaledWidth;
+        }
+      });
+      if (row.length) rows.push(row);
+
+      const fragment = document.createDocumentFragment();
+      rows.forEach((currentRow, rowIndex) => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "gallery-row";
+
+        const sumRatio = currentRow.reduce(
+          (sum, item) => sum + item.aspectRatio,
+          0,
+        );
+        const availWidth = Math.max(
+          screenWidth - gap * (currentRow.length - 1),
+          100,
+        );
+        const justifiedHeight = availWidth / sumRatio;
+        const isLastRow = rowIndex === rows.length - 1;
+        const fillRow = !isLastRow || justifiedHeight <= maxRowHeight;
+
+        if (fillRow) {
+          const rowHeight = Math.round(
+            Math.min(maxRowHeight, Math.max(minRowHeight, justifiedHeight)),
+          );
+          currentRow.forEach((item) => {
+            item.el.style.flex = String(item.aspectRatio);
+            item.el.style.height = `${rowHeight}px`;
+            rowDiv.appendChild(item.el);
+          });
+        } else {
+          const rowHeight = Math.round(
+            Math.min(maxRowHeight, targetRowHeight * 1.15),
+          );
+          currentRow.forEach((item) => {
+            const itemWidth = Math.round(rowHeight * item.aspectRatio);
+            item.el.style.flex = `0 1 ${itemWidth}px`;
+            item.el.style.height = `${rowHeight}px`;
+            rowDiv.appendChild(item.el);
+          });
+        }
+
+        fragment.appendChild(rowDiv);
+      });
+
+      wall.replaceChildren(fragment);
+    };
+
+    const scheduleLayout = (delay = 120) => {
+      clearTimeout(layoutTimer);
+      layoutTimer = window.setTimeout(renderLayout, delay);
+    };
+
+    renderLayout();
+
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver((entries) => {
+        const newWidth = entries[0]?.contentRect.width ?? 0;
+        if (newWidth > 0 && Math.abs(newWidth - lastWidth) > 1) {
+          scheduleLayout(120);
+        }
+      });
+      observer.observe(wall);
+    } else {
+      window.addEventListener("resize", () => scheduleLayout(150));
+    }
+  };
+
+  _$$(".article-entry .gallery-wall").forEach(initGalleryWall);
+})();
+
 // lightbox
 if (window.siteConfig?.lightbox !== false) {
   (_$$(".article-entry img") as unknown as HTMLImageElement[]).forEach(

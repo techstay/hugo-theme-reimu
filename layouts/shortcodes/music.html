@@ -1,0 +1,395 @@
+{{- /* Compact music player shortcode (Reimu-styled, build-time iTunes Lookup API + direct audio support).
+     Usage:
+       {{< music 6784582944 >}}
+       {{< music 6784582944 jp >}}
+       {{< music "https://music.apple.com/jp/album/xxx/123?i=6784582944" >}}
+       {{< music id="6784582944" country="jp" >}}
+       {{< music src="https://example.com/audio/demo.m4a" title="Song Title" artist="Artist" cover="..." >}}
+*/ -}}
+{{- $rawInput := "" -}}
+{{- $country := "" -}}
+{{- $title := "" -}}
+{{- $artist := "" -}}
+{{- $cover := "" -}}
+{{- $audio := "" -}}
+{{- $link := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default "" -}}
+  {{- $country = .Get "country" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $artist = .Get "artist" | default "" -}}
+  {{- $cover = .Get "cover" | default "" -}}
+  {{- $audio = .Get "src" | default (.Get "audio") | default "" -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- if gt (len .Params) 0 -}}{{- $rawInput = printf "%v" (.Get 0) -}}{{- end -}}
+  {{- if gt (len .Params) 1 -}}{{- $country = printf "%v" (.Get 1) -}}{{- end -}}
+{{- end -}}
+
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $country = lower (strings.TrimSpace (printf "%v" $country)) -}}
+{{- $id := "" -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- /* Extract country from Apple Music URL if not explicitly provided */ -}}
+  {{- if not $country -}}
+    {{- $cMatch := findRE "music\\.apple\\.com/([a-zA-Z]{2})/" $rawInput 1 -}}
+    {{- if gt (len $cMatch) 0 -}}
+      {{- $country = lower (replaceRE ".*music\\.apple\\.com/([a-zA-Z]{2})/.*" "$1" (index $cMatch 0)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* Extract ?i=<trackId> first, fallback to trailing /<id> */ -}}
+  {{- $iMatch := findRE "[?&]i=([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $iMatch) 0 -}}
+    {{- $id = replaceRE ".*[?&]i=([0-9]+).*" "$1" (index $iMatch 0) -}}
+  {{- else -}}
+    {{- $sMatch := findRE "/([0-9]+)(?:\\?|$)" $rawInput 1 -}}
+    {{- if gt (len $sMatch) 0 -}}
+      {{- $id = replaceRE ".*/([0-9]+)(?:\\?|$).*" "$1" (index $sMatch 0) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $link -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if and $id (not $audio) -}}
+  {{- $countries := slice "jp" "us" "hk" -}}
+  {{- if $country -}}
+    {{- $countries = slice $country -}}
+  {{- end -}}
+  {{- $found := false -}}
+  {{- range $c := $countries -}}
+    {{- if not $found -}}
+      {{- $apiURL := printf "https://itunes.apple.com/lookup?id=%s&country=%s" $id $c -}}
+      {{- with try (resources.GetRemote $apiURL) -}}
+        {{- with .Err -}}
+          {{- warnf "music shortcode: failed to fetch iTunes id %s (%s): %v" $id $c . -}}
+        {{- else with .Value -}}
+          {{- $data := .Content | transform.Unmarshal -}}
+          {{- if and $data.results (gt (len $data.results) 0) -}}
+            {{- $track := index $data.results 0 -}}
+            {{- if not $title -}}{{- $title = $track.trackName | default "" -}}{{- end -}}
+            {{- if not $artist -}}{{- $artist = $track.artistName | default "" -}}{{- end -}}
+            {{- if and (not $cover) $track.artworkUrl100 -}}
+              {{- $cover = replace $track.artworkUrl100 "100x100bb" "200x200bb" -}}
+            {{- end -}}
+            {{- if and (not $audio) $track.previewUrl -}}
+              {{- $audio = $track.previewUrl -}}
+            {{- end -}}
+            {{- if and (not $link) $track.trackViewUrl -}}
+              {{- $link = $track.trackViewUrl -}}
+            {{- end -}}
+            {{- $found = true -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if or $audio $id -}}
+  {{- if not $title -}}
+    {{- $title = cond (ne $id "") (printf "Music #%s" $id) "Audio Track" -}}
+  {{- end -}}
+
+  {{- if not (.Page.Store.Get "reimuMusicAssetsLoaded") -}}
+    {{- .Page.Store.Set "reimuMusicAssetsLoaded" true -}}
+    <style>
+      .reimu-music-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0.75em 0;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--color-border, rgba(128, 128, 128, 0.22));
+        background: var(--color-wrap, rgba(128, 128, 128, 0.06));
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .reimu-music-card:hover {
+        border-color: var(--red-2, #ff7c7c);
+      }
+      .reimu-music-cover {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        border-radius: 7px;
+        overflow: hidden;
+        background: rgba(128, 128, 128, 0.16);
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .reimu-music-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      .reimu-music-play-mask {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.36);
+        color: #fff;
+        transition: background 0.2s ease;
+      }
+      .reimu-music-cover:hover .reimu-music-play-mask,
+      .reimu-music-card.is-playing .reimu-music-play-mask {
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .reimu-music-cover .icon-pause {
+        display: none;
+      }
+      .reimu-music-card.is-playing .reimu-music-cover .icon-play {
+        display: none;
+      }
+      .reimu-music-card.is-playing .reimu-music-cover .icon-pause {
+        display: block;
+      }
+      .reimu-music-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .reimu-music-header {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        line-height: 1.3;
+      }
+      .reimu-music-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-default, inherit);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .reimu-music-artist {
+        font-size: 12px;
+        color: var(--grey-9, #888);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex-shrink: 1;
+      }
+      .reimu-music-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .reimu-music-progress {
+        position: relative;
+        flex: 1;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(128, 128, 128, 0.24);
+        cursor: pointer;
+        overflow: hidden;
+      }
+      .reimu-music-progress-bar {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--red-1, #ff5252);
+        pointer-events: none;
+      }
+      .reimu-music-time {
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--grey-9, #888);
+        flex-shrink: 0;
+        min-width: 64px;
+        text-align: right;
+      }
+      .reimu-music-ext {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--grey-9, #888);
+        text-decoration: none !important;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .reimu-music-ext:hover {
+        color: var(--red-1, #ff5252);
+        background: rgba(128, 128, 128, 0.12);
+      }
+    </style>
+    <script>
+      (() => {
+        if (window.__reimuMusicInit) return;
+        window.__reimuMusicInit = true;
+
+        const fmt = (sec) => {
+          if (!Number.isFinite(sec) || sec < 0) return "0:00";
+          const m = Math.floor(sec / 60);
+          const s = Math.floor(sec % 60);
+          return `${m}:${s < 10 ? "0" : ""}${s}`;
+        };
+
+        const pauseOthers = (currentAudio) => {
+          document.querySelectorAll(".reimu-music-card audio").forEach((a) => {
+            if (a !== currentAudio && !a.paused) {
+              a.pause();
+            }
+          });
+        };
+
+        const bindAudio = (card, audio) => {
+          if (audio.dataset.bound) return;
+          audio.dataset.bound = "1";
+          const bar = card.querySelector(".reimu-music-progress-bar");
+          const slider = card.querySelector(".reimu-music-progress");
+          const timeEl = card.querySelector(".reimu-music-time");
+
+          const update = () => {
+            const cur = audio.currentTime || 0;
+            const dur = audio.duration || 0;
+            const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+            if (bar) bar.style.width = `${pct}%`;
+            if (slider) slider.setAttribute("aria-valuenow", String(Math.round(pct)));
+            if (timeEl) {
+              timeEl.textContent = `${fmt(cur)} / ${dur > 0 ? fmt(dur) : "0:30"}`;
+            }
+          };
+
+          audio.addEventListener("play", () => {
+            pauseOthers(audio);
+            card.classList.add("is-playing");
+          });
+          audio.addEventListener("pause", () => {
+            card.classList.remove("is-playing");
+          });
+          audio.addEventListener("ended", () => {
+            card.classList.remove("is-playing");
+            if (bar) bar.style.width = "0%";
+            if (slider) slider.setAttribute("aria-valuenow", "0");
+            if (timeEl) timeEl.textContent = `0:00 / ${audio.duration > 0 ? fmt(audio.duration) : "0:30"}`;
+          });
+          audio.addEventListener("loadedmetadata", update);
+          audio.addEventListener("timeupdate", update);
+        };
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".reimu-music-cover");
+          if (btn) {
+            const card = btn.closest(".reimu-music-card");
+            const audio = card?.querySelector("audio");
+            if (!audio || !audio.getAttribute("src")) return;
+            bindAudio(card, audio);
+            if (audio.paused) {
+              audio.play().catch(() => {});
+            } else {
+              audio.pause();
+            }
+            return;
+          }
+
+          const prog = e.target.closest(".reimu-music-progress");
+          if (prog) {
+            const pCard = prog.closest(".reimu-music-card");
+            const pAudio = pCard?.querySelector("audio");
+            if (!pAudio || !pAudio.getAttribute("src")) return;
+            bindAudio(pCard, pAudio);
+            const rect = prog.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            if (Number.isFinite(pAudio.duration) && pAudio.duration > 0) {
+              pAudio.currentTime = ratio * pAudio.duration;
+            }
+            if (pAudio.paused) {
+              pAudio.play().catch(() => {});
+            }
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          const prog = e.target.closest?.(".reimu-music-progress");
+          if (!prog || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+          const card = prog.closest(".reimu-music-card");
+          const audio = card?.querySelector("audio");
+          if (!audio || !audio.getAttribute("src")) return;
+          e.preventDefault();
+          bindAudio(card, audio);
+          const delta = e.key === "ArrowRight" ? 5 : -5;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + delta));
+          }
+        });
+      })();
+    </script>
+  {{- end -}}
+
+  <div class="reimu-music-card">
+    <button type="button" class="reimu-music-cover" aria-label="{{ i18n "media.music_play_pause" }} {{ $title }}" title="{{ i18n "media.music_play_pause" }}">
+      {{- if $cover -}}
+        <img src="{{ $cover | relURL }}" class="no-lightbox" loading="lazy" decoding="async" alt="{{ $title }}" />
+      {{- end -}}
+      <span class="reimu-music-play-mask">
+        <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z"></path>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+        </svg>
+      </span>
+    </button>
+    <div class="reimu-music-body">
+      <div class="reimu-music-header">
+        <span class="reimu-music-title" title="{{ $title }}">{{ $title }}</span>
+        {{- if $artist -}}
+          <span class="reimu-music-artist" title="{{ $artist }}">{{ $artist }}</span>
+        {{- end -}}
+      </div>
+      <div class="reimu-music-controls">
+        <div class="reimu-music-progress" role="slider" tabindex="0" aria-label="{{ i18n "media.music_progress" }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="reimu-music-progress-bar"></div>
+        </div>
+        <span class="reimu-music-time">0:00 / 0:30</span>
+      </div>
+    </div>
+    {{- if $link -}}
+      <a
+        class="reimu-music-ext"
+        href="{{ $link }}"
+        target="_blank"
+        rel="noopener nofollow noreferrer"
+        title="{{ i18n "media.music_external" }}"
+        aria-label="{{ i18n "media.music_external" }} {{ $title }}"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    {{- end -}}
+    {{- if $audio -}}
+      <audio preload="none" src="{{ $audio }}"></audio>
+    {{- end -}}
+  </div>
+{{- else -}}
+  {{- warnf "music shortcode: invalid music id or src %q at %s" $rawInput .Position -}}
+  <div class="music-error media-card-error">
+    <p>Music shortcode error: <code>{{ $rawInput }}</code></p>
+  </div>
+{{- end -}}
