@@ -1,48 +1,58 @@
-<!--
-    标签轮盘: 点击游戏手柄emoji（🕹️）触发滚动效果,从预定义的标签数组中随机选择标签显示
-    卡片抄自：5ime作者的博客 https://5ime.cn/hello-2024.html#%E5%85%B3%E4%BA%8E%E6%88%91
-        致谢！！！
--->
-
 {{- $inputTags := .Get "tags" | default "点击按钮抽取标签,标签轮盘,带有模糊效果,好想睡觉" -}}
 {{- $icon := .Get "icon" | default "🕹️" -}}
+{{- $rouletteId := printf "tag-roulette-%d" .Ordinal -}}
 
-<div class="roll">
-    <div class="roll-button" onclick="rollTagRoulette()">{{ $icon }}</div>
-    <div class="roll-tags"><span class="ready removing"></span></div>
+<div class="roll" id="{{ $rouletteId }}" data-tags="{{ $inputTags }}">
+  <button type="button" class="roll-button" aria-label="Roll tag">{{ $icon }}</button>
+  <div class="roll-tags"><span class="ready removing"></span></div>
 </div>
 
 <script>
-var rollTagRoulette = () => {
-    // 当你看到这行字，你知道我要说什么吧。
-    var tags = {{ $inputTags }}.split(",");
-    var tag = document.querySelector('.roll-tags');
-    tag.innerHTML = '';
+(() => {
+  const root = document.getElementById({{ $rouletteId | jsonify | safeJS }});
+  if (!root) return;
+  const button = root.querySelector(".roll-button");
+  const tagBox = root.querySelector(".roll-tags");
+  const tags = (root.dataset.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
+  if (!button || !tagBox || !tags.length) return;
 
-    var interval = setInterval(function () {
-        var span = document.createElement('span');
-        span.classList.add('ready');
-        span.classList.add('blur');
-        span.innerText = tags[Math.floor(Math.random() * tags.length)];
-        tag.appendChild(span);
-        spans = tag.querySelectorAll('span');
-        for (var i = 0; i < spans.length; i++) {
-            spans[i].classList.add('removing');
-        }
+  let intervalId = null;
+  let stopTimer = null;
+  let unblurTimer = null;
+
+  const roll = () => {
+    if (intervalId !== null) window.clearInterval(intervalId);
+    if (stopTimer !== null) window.clearTimeout(stopTimer);
+    if (unblurTimer !== null) window.clearTimeout(unblurTimer);
+    tagBox.replaceChildren();
+
+    intervalId = window.setInterval(() => {
+      const span = document.createElement("span");
+      span.classList.add("ready", "blur");
+      span.textContent = tags[Math.floor(Math.random() * tags.length)];
+      tagBox.appendChild(span);
+      tagBox.querySelectorAll("span").forEach((s) => s.classList.add("removing"));
     }, 200);
-    
-    setTimeout(function () {
-        clearInterval(interval);
-        for (var i = 0; i < spans.length-1; i++) {
-            tag.removeChild(spans[i]);
-        }
-        setTimeout(function () {
-            spans[spans.length-1].classList.remove('blur');
-        }, 100);
-    }, 1000);
-}
 
-rollTagRoulette(); // 页面加载时自动触发一次滚动
+    stopTimer = window.setTimeout(() => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+      const spans = tagBox.querySelectorAll("span");
+      for (let i = 0; i < spans.length - 1; i += 1) {
+        spans[i].remove();
+      }
+      const last = spans[spans.length - 1];
+      if (last) {
+        unblurTimer = window.setTimeout(() => last.classList.remove("blur"), 100);
+      }
+    }, 1000);
+  };
+
+  button.addEventListener("click", roll);
+  roll();
+})();
 </script>
 
 {{- partial "helpers/scss.html" (dict "source" "css/tag-roulette.scss" "temp" "tag-roulette.scss" "target" "css/tag-roulette.css" "ctx" . "async" true) -}}

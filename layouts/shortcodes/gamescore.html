@@ -1,0 +1,83 @@
+{{- /* Static IGN + Metacritic (MC) score card shortcode (Reimu-styled, manual parameters).
+     Usage:
+       {{< gamescore title="艾尔登法环" ign="10" mc="96" mc_user="8.2" platform="PC / PS5 / Xbox" comment="开放世界魂系巅峰" >}}
+       {{< gamescore title="Elden Ring" ign="10" ign_url="https://www.ign.com/..." mc="96" mc_url="https://www.metacritic.com/..." cover="https://..." >}}
+*/ -}}
+{{- $title := .Get "title" | default "" -}}
+{{- $ign := printf "%v" (.Get "ign" | default "") -}}
+{{- $ignUrl := .Get "ign_url" | default "" -}}
+{{- $mc := printf "%v" (.Get "mc" | default "") -}}
+{{- $mcUser := printf "%v" (.Get "mc_user" | default "") -}}
+{{- $mcUrl := .Get "mc_url" | default "" -}}
+{{- $cover := .Get "cover" | default "" -}}
+{{- $subtitle := .Get "subtitle" | default (.Get "platform") | default "" -}}
+{{- $comment := .Get "comment" | default (.Get "summary") | default "" -}}
+{{- $url := .Get "url" | default "" -}}
+
+{{- if not $title -}}
+  {{- errorf "gamescore shortcode: title is required at %s" .Position -}}
+{{- end -}}
+
+{{- $mcBg := "#66cc33" -}}
+{{- if $mc -}}
+  {{- $mcNum := $mc | float -}}
+  {{- if lt $mcNum 50 -}}
+    {{- $mcBg = "#ff0000" -}}
+  {{- else if lt $mcNum 75 -}}
+    {{- $mcBg = "#ffcc33" -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="post-link-card-wrap">
+  <div class="post-link-card media-card gamescore-card">
+    {{- if $url -}}
+      <a href="{{ $url }}" title="{{ $title }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+    {{- end -}}
+    {{- if $cover -}}
+      <div class="post-link-card-cover-wrap is-square">
+        <img
+          src="{{ $cover | relURL }}"
+          class="no-lightbox"
+          loading="lazy"
+          decoding="async"
+          title="{{ $title }}"
+          alt="{{ $title }}"
+        />
+      </div>
+    {{- end -}}
+    <div class="post-link-card-item-wrap">
+      <div class="post-link-card-title">
+        <span>{{ $title }}</span>
+        {{- if $subtitle -}}
+          <span class="media-card-badge is-platform">{{ $subtitle }}</span>
+        {{- end -}}
+      </div>
+      {{- if or $ign $mc $mcUser -}}
+        <div class="media-card-rating">
+          {{- if $ign -}}
+            {{- if and $ignUrl (not $url) -}}
+              <a href="{{ $ignUrl }}" rel="noopener nofollow noreferrer" target="_blank" class="media-card-ign">IGN {{ $ign }} / 10</a>
+            {{- else -}}
+              <span class="media-card-ign">IGN {{ $ign }} / 10</span>
+            {{- end -}}
+          {{- end -}}
+          {{- if $mc -}}
+            {{- if and $mcUrl (not $url) -}}
+              <a href="{{ $mcUrl }}" rel="noopener nofollow noreferrer" target="_blank" class="media-card-mc" style="background:{{ $mcBg }};">MC {{ $mc }}</a>
+            {{- else -}}
+              <span class="media-card-mc" style="background:{{ $mcBg }};">MC {{ $mc }}</span>
+            {{- end -}}
+          {{- end -}}
+          {{- if $mcUser -}}
+            <span class="media-card-count">{{ i18n "media.gamescore_user" }} {{ $mcUser }}</span>
+          {{- end -}}
+        </div>
+      {{- end -}}
+      {{- if $comment -}}
+        <div class="post-link-card-excerpt">
+          {{ $comment }}
+        </div>
+      {{- end -}}
+    </div>
+  </div>
+</div>

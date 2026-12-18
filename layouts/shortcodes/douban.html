@@ -1,0 +1,170 @@
+{{- /* Douban movie/book/music card shortcode (Reimu-styled, build-time Rexxar API fetch with graceful fallback).
+     Usage:
+       {{< douban 1309125 >}}
+       {{< douban 1309125 movie >}}
+       {{< douban 1007305 book >}}
+       {{< douban "https://movie.douban.com/subject/1309125/" >}}
+       {{< douban id="1309125" type="movie" title="见鬼2" rating="6.2" subtitle="2004 / 中国香港 / 剧情 恐怖" cover="https://..." >}}
+*/ -}}
+{{- $rawInput := "" -}}
+{{- $type := "" -}}
+{{- $title := "" -}}
+{{- $subtitle := "" -}}
+{{- $cover := "" -}}
+{{- $rating := "" -}}
+{{- $ratingCount := "" -}}
+{{- $link := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default "" -}}
+  {{- $type = .Get "type" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $subtitle = .Get "subtitle" | default (.Get "meta") | default "" -}}
+  {{- $cover = .Get "cover" | default "" -}}
+  {{- $rating = printf "%v" (.Get "rating" | default "") -}}
+  {{- $ratingCount = printf "%v" (.Get "count" | default "") -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- $rawInput = .Get 0 | default "" -}}
+  {{- $type = .Get 1 | default "" -}}
+{{- end -}}
+
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $type = lower (strings.TrimSpace (printf "%v" $type)) -}}
+{{- $id := "" -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- $urlMatch := findRE "douban\\.com/subject/([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $urlMatch) 0 -}}
+    {{- $id = replaceRE ".*douban\\.com/subject/([0-9]+).*" "$1" (index $urlMatch 0) -}}
+  {{- end -}}
+  {{- if not $type -}}
+    {{- if strings.Contains $rawInput "book.douban.com" -}}
+      {{- $type = "book" -}}
+    {{- else if strings.Contains $rawInput "music.douban.com" -}}
+      {{- $type = "music" -}}
+    {{- else if strings.Contains $rawInput "movie.douban.com" -}}
+      {{- $type = "movie" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $link -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $type -}}
+  {{- $type = "movie" -}}
+{{- end -}}
+
+{{- $typeLabels := dict
+  "movie" (i18n "media.douban_movie")
+  "book" (i18n "media.douban_book")
+  "music" (i18n "media.douban_music")
+-}}
+{{- $typeLabel := index $typeLabels $type | default "豆瓣" -}}
+{{- $hostMap := dict "movie" "movie.douban.com" "book" "book.douban.com" "music" "music.douban.com" -}}
+{{- $host := index $hostMap $type | default "movie.douban.com" -}}
+
+{{- if and $id (index $typeLabels $type) -}}
+  {{- if not $link -}}
+    {{- $link = printf "https://%s/subject/%s/" $host $id -}}
+  {{- end -}}
+
+  {{- $opts := dict
+    "headers" (dict
+      "Referer" "https://m.douban.com/"
+      "User-Agent" "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1"
+    )
+  -}}
+
+  {{- if not (and $title $subtitle) -}}
+    {{- $apiURL := printf "https://m.douban.com/rexxar/api/v2/%s/%s" $type $id -}}
+    {{- with try (resources.GetRemote $apiURL $opts) -}}
+      {{- with .Err -}}
+        {{- warnf "douban shortcode: failed to fetch %s (%v)" $apiURL . -}}
+      {{- else with .Value -}}
+        {{- $data := . | transform.Unmarshal -}}
+        {{- if not $title -}}
+          {{- $title = $data.title | default "" -}}
+        {{- end -}}
+        {{- if not $subtitle -}}
+          {{- $subtitle = $data.card_subtitle | default "" -}}
+        {{- end -}}
+        {{- if not $cover -}}
+          {{- $cover = $data.cover_url | default "" -}}
+          {{- if and (not $cover) $data.pic -}}
+            {{- $cover = $data.pic.normal | default $data.pic.large | default "" -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if and (not $rating) $data.rating -}}
+          {{- if gt ($data.rating.value | float) 0 -}}
+            {{- $rating = printf "%.1f" ($data.rating.value | float) -}}
+          {{- end -}}
+          {{- if and (not $ratingCount) ($data.rating.count) -}}
+            {{- $ratingCount = printf "%v" $data.rating.count -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $title -}}
+    {{- $title = printf "%s #%s" $typeLabel $id -}}
+  {{- end -}}
+  {{- if not $subtitle -}}
+    {{- $subtitle = $link -}}
+  {{- end -}}
+
+  {{- $coverSrc := $cover -}}
+  {{- if and $cover (strings.HasPrefix $cover "http") -}}
+    {{- with try (resources.GetRemote $cover $opts) -}}
+      {{- with .Err -}}
+        {{- warnf "douban shortcode: failed to cache cover %s (%v)" $cover . -}}
+      {{- else with .Value -}}
+        {{- $coverSrc = .RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  <div class="post-link-card-wrap">
+    <div class="post-link-card media-card douban-card">
+      <a href="{{ $link }}" title="{{ $title }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+      {{- if $coverSrc -}}
+        <div class="post-link-card-cover-wrap">
+          <img
+            src="{{ $coverSrc | relURL }}"
+            class="no-lightbox"
+            loading="lazy"
+            decoding="async"
+            title="{{ $title }}"
+            alt="{{ $title }}"
+          />
+        </div>
+      {{- end -}}
+      <div class="post-link-card-item-wrap">
+        <div class="post-link-card-title">
+          <span>{{ $title }}</span>
+          <span class="media-card-badge is-douban">{{ $typeLabel }}</span>
+        </div>
+        {{- if $rating -}}
+          <div class="media-card-rating">
+            <span class="media-card-star">★ {{ $rating }}</span>
+            {{- if $ratingCount -}}
+              <span class="media-card-count">({{ $ratingCount }} {{ i18n "media.douban_ratings" }})</span>
+            {{- end -}}
+          </div>
+        {{- end -}}
+        <div class="post-link-card-excerpt">
+          {{ $subtitle }}
+        </div>
+      </div>
+    </div>
+  </div>
+{{- else -}}
+  {{- warnf "douban shortcode: invalid subject id or type (%q, %q) at %s" $rawInput $type .Position -}}
+  <div class="douban-error media-card-error">
+    <p>Douban ID error: <code>{{ $rawInput }}</code></p>
+  </div>
+{{- end -}}

@@ -1,0 +1,30 @@
+{{- $vid := "" -}}
+{{- $page := "1" -}}
+{{- if .IsNamedParams -}}
+  {{- $vid = .Get "bvid" | default (.Get "id") | default (.Get "vid") | default "" -}}
+  {{- if not $vid -}}
+    {{- with .Get "aid" -}}
+      {{- $aidStr := strings.TrimSpace (printf "%v" .) -}}
+      {{- if strings.HasPrefix (lower $aidStr) "av" -}}
+        {{- $vid = $aidStr -}}
+      {{- else if $aidStr -}}
+        {{- $vid = printf "av%s" $aidStr -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $page = printf "%v" (.Get "page" | default (.Get "p") | default 1) -}}
+{{- else -}}
+  {{- if gt (len .Params) 0 -}}{{- $vid = printf "%v" (.Get 0) -}}{{- end -}}
+  {{- if gt (len .Params) 1 -}}{{- $page = printf "%v" (.Get 1) -}}{{- end -}}
+{{- end -}}
+{{- $vid = strings.TrimSpace (printf "%v" $vid) -}}
+{{- $page = strings.TrimSpace $page -}}
+{{- if $vid -}}
+  {{- $href := printf "https://www.bilibili.com/video/%s" $vid -}}
+  {{- $label := printf "Bilibili: %s" $vid -}}
+  {{- if and $page (ne $page "1") -}}
+    {{- $href = printf "%s?p=%s" $href ($page | urlquery) -}}
+    {{- $label = printf "%s (P%s)" $label $page -}}
+  {{- end -}}
+<p><a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a></p>
+{{- end -}}

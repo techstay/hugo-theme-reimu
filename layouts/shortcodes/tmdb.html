@@ -1,0 +1,166 @@
+{{- /* TMDB movie/TV card shortcode (Reimu-styled, build-time API v3 fetch via TMDB_API_KEY with graceful fallback).
+     Usage:
+       {{< tmdb 27205 >}}
+       {{< tmdb 1396 tv >}}
+       {{< tmdb "https://www.themoviedb.org/movie/27205" >}}
+       {{< tmdb id="27205" type="movie" title="盗梦空间" rating="8.4" subtitle="2010-07-15 · 动作 / 科幻" >}}
+*/ -}}
+{{- $rawInput := "" -}}
+{{- $type := "" -}}
+{{- $title := "" -}}
+{{- $subtitle := "" -}}
+{{- $cover := "" -}}
+{{- $rating := "" -}}
+{{- $ratingCount := "" -}}
+{{- $link := "" -}}
+
+{{- if .IsNamedParams -}}
+  {{- $rawInput = .Get "url" | default (.Get "id") | default "" -}}
+  {{- $type = .Get "type" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $subtitle = .Get "subtitle" | default (.Get "meta") | default "" -}}
+  {{- $cover = .Get "cover" | default "" -}}
+  {{- $rating = printf "%v" (.Get "rating" | default "") -}}
+  {{- $ratingCount = printf "%v" (.Get "count" | default "") -}}
+  {{- $link = .Get "link" | default "" -}}
+{{- else -}}
+  {{- $rawInput = .Get 0 | default "" -}}
+  {{- $type = .Get 1 | default "" -}}
+{{- end -}}
+
+{{- $rawInput = strings.TrimSpace (printf "%v" $rawInput) -}}
+{{- $type = lower (strings.TrimSpace (printf "%v" $type)) -}}
+{{- $id := "" -}}
+
+{{- if gt (len (findRE "^[0-9]+$" $rawInput)) 0 -}}
+  {{- $id = $rawInput -}}
+{{- else if $rawInput -}}
+  {{- $urlMatch := findRE "themoviedb\\.org/(movie|tv)/([0-9]+)" $rawInput 1 -}}
+  {{- if gt (len $urlMatch) 0 -}}
+    {{- $matched := index $urlMatch 0 -}}
+    {{- if not $type -}}
+      {{- $type = replaceRE ".*themoviedb\\.org/(movie|tv)/([0-9]+).*" "$1" $matched -}}
+    {{- end -}}
+    {{- $id = replaceRE ".*themoviedb\\.org/(movie|tv)/([0-9]+).*" "$2" $matched -}}
+  {{- end -}}
+  {{- if not $link -}}
+    {{- $link = $rawInput -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $type -}}
+  {{- $type = "movie" -}}
+{{- end -}}
+
+{{- $typeLabels := dict "movie" (i18n "media.tmdb_movie") "tv" (i18n "media.tmdb_tv") -}}
+{{- $typeLabel := index $typeLabels $type | default "TMDB" -}}
+
+{{- if and $id (index $typeLabels $type) -}}
+  {{- if not $link -}}
+    {{- $link = printf "https://www.themoviedb.org/%s/%s" $type $id -}}
+  {{- end -}}
+
+  {{- $apiKey := os.Getenv "HUGO_TMDB_API_KEY" -}}
+  {{- if not $apiKey -}}
+    {{- with try (os.Getenv "TMDB_API_KEY") -}}
+      {{- if not .Err }}{{ $apiKey = .Value }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $apiKey (not (and $title $subtitle)) -}}
+    {{- $langKey := lower .Site.Language.Locale -}}
+    {{- $tmdbLangMap := dict "zh-cn" "zh-CN" "zh-tw" "zh-TW" "zh-hk" "zh-HK" "ja" "ja-JP" "ja-jp" "ja-JP" "pt-br" "pt-BR" "en" "en-US" "en-us" "en-US" -}}
+    {{- $tmdbLang := index $tmdbLangMap $langKey | default (.Site.Language.Locale | default "en-US") -}}
+    {{- $apiURL := printf "https://api.themoviedb.org/3/%s/%s?language=%s" $type $id $tmdbLang -}}
+    {{- $opts := dict -}}
+    {{- if strings.Contains $apiKey "." -}}
+      {{- $opts = dict "headers" (dict "Authorization" (printf "Bearer %s" $apiKey)) -}}
+    {{- else -}}
+      {{- $apiURL = printf "%s&api_key=%s" $apiURL $apiKey -}}
+    {{- end -}}
+    {{- with try (resources.GetRemote $apiURL $opts) -}}
+      {{- with .Err -}}
+        {{- warnf "tmdb shortcode: failed to fetch %s/%s" $type $id -}}
+      {{- else with .Value -}}
+        {{- $data := . | transform.Unmarshal -}}
+        {{- if not $title -}}
+          {{- $title = $data.title | default $data.name | default "" -}}
+        {{- end -}}
+        {{- if and (not $cover) $data.poster_path -}}
+          {{- $cover = printf "https://image.tmdb.org/t/p/w342%s" $data.poster_path -}}
+        {{- end -}}
+        {{- if and (not $rating) $data.vote_average -}}
+          {{- if gt ($data.vote_average | float) 0 -}}
+            {{- $rating = printf "%.1f" ($data.vote_average | float) -}}
+          {{- end -}}
+          {{- if and (not $ratingCount) $data.vote_count -}}
+            {{- $ratingCount = printf "%v" $data.vote_count -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $subtitle -}}
+          {{- $parts := slice -}}
+          {{- $date := $data.release_date | default $data.first_air_date | default "" -}}
+          {{- if $date -}}
+            {{- $parts = $parts | append $date -}}
+          {{- end -}}
+          {{- if $data.genres -}}
+            {{- $gNames := slice -}}
+            {{- range first 3 $data.genres -}}
+              {{- $gNames = $gNames | append .name -}}
+            {{- end -}}
+            {{- if gt (len $gNames) 0 -}}
+              {{- $parts = $parts | append (delimit $gNames " / ") -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $subtitle = delimit $parts " · " -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $title -}}
+    {{- $title = printf "%s #%s" $typeLabel $id -}}
+  {{- end -}}
+  {{- if not $subtitle -}}
+    {{- $subtitle = $link -}}
+  {{- end -}}
+
+  <div class="post-link-card-wrap">
+    <div class="post-link-card media-card tmdb-card">
+      <a href="{{ $link }}" title="{{ $title }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+      {{- if $cover -}}
+        <div class="post-link-card-cover-wrap">
+          <img
+            src="{{ $cover | relURL }}"
+            class="no-lightbox"
+            loading="lazy"
+            decoding="async"
+            title="{{ $title }}"
+            alt="{{ $title }}"
+          />
+        </div>
+      {{- end -}}
+      <div class="post-link-card-item-wrap">
+        <div class="post-link-card-title">
+          <span>{{ $title }}</span>
+          <span class="media-card-badge is-tmdb">{{ $typeLabel }}</span>
+        </div>
+        {{- if $rating -}}
+          <div class="media-card-rating">
+            <span class="media-card-star">★ {{ $rating }}</span>
+            {{- if $ratingCount -}}
+              <span class="media-card-count">({{ $ratingCount }} {{ i18n "media.tmdb_ratings" }})</span>
+            {{- end -}}
+          </div>
+        {{- end -}}
+        <div class="post-link-card-excerpt">
+          {{ $subtitle }}
+        </div>
+      </div>
+    </div>
+  </div>
+{{- else -}}
+  {{- warnf "tmdb shortcode: invalid subject id or type (%q, %q) at %s" $rawInput $type .Position -}}
+  <div class="tmdb-error media-card-error">
+    <p>TMDB ID error: <code>{{ $rawInput }}</code></p>
+  </div>
+{{- end -}}

@@ -28,8 +28,8 @@
 	{{- end -}}
 	{{- $title = $page.Title -}}
 	{{- $href = $page.Permalink | relURL -}}
-	{{- if $page.Params.description -}}
-		{{- $excerpt = $page.Params.description | plainify | truncate 100 -}}
+	{{- if $page.Description -}}
+		{{- $excerpt = $page.Description | plainify | truncate 100 -}}
 	{{- else if $page.Summary -}}
 		{{- $excerpt = $page.Summary | plainify | truncate 100 -}}
 	{{- else -}}

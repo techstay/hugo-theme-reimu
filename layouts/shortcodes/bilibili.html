@@ -1,0 +1,66 @@
+{{- /* Bilibili video embed shortcode (Stack-compatible + Reimu-styled).
+     Usage:
+       {{< bilibili BV1Ge411V7E2 >}}
+       {{< bilibili BV1Ge411V7E2 2 >}}
+       {{< bilibili av498363026 >}}
+       {{< bilibili bvid="BV1Ge411V7E2" page="2" danmaku="1" autoplay="0" >}}
+*/ -}}
+{{- $vid := "" -}}
+{{- $page := 1 -}}
+{{- $danmaku := 0 -}}
+{{- $autoplay := 0 -}}
+{{- $highQuality := 1 -}}
+{{- $asWide := 1 -}}
+
+{{- if .IsNamedParams -}}
+  {{- $vid = .Get "bvid" | default (.Get "id") | default (.Get "vid") | default "" -}}
+  {{- if not $vid -}}
+    {{- with .Get "aid" -}}
+      {{- $aidStr := strings.TrimSpace (printf "%v" .) -}}
+      {{- if strings.HasPrefix (lower $aidStr) "av" -}}
+        {{- $vid = $aidStr -}}
+      {{- else -}}
+        {{- $vid = printf "av%s" $aidStr -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $page = .Get "page" | default (.Get "p") | default 1 -}}
+  {{- if isset .Params "danmaku" -}}{{- $danmaku = .Get "danmaku" -}}{{- end -}}
+  {{- if isset .Params "autoplay" -}}{{- $autoplay = .Get "autoplay" -}}{{- end -}}
+  {{- if isset .Params "high_quality" -}}{{- $highQuality = .Get "high_quality" -}}{{- end -}}
+  {{- if isset .Params "as_wide" -}}{{- $asWide = .Get "as_wide" -}}{{- end -}}
+{{- else -}}
+  {{- $vid = .Get 0 | default "" -}}
+  {{- $page = .Get 1 | default 1 -}}
+{{- end -}}
+
+{{- $vid = strings.TrimSpace (printf "%v" $vid) -}}
+{{- $lowerVid := lower $vid -}}
+{{- $idKey := "" -}}
+{{- $idVal := "" -}}
+
+{{- if and (strings.HasPrefix $lowerVid "av") (gt (len $vid) 2) -}}
+  {{- $idKey = "aid" -}}
+  {{- $idVal = strings.TrimPrefix "av" $lowerVid -}}
+{{- else if and (strings.HasPrefix $lowerVid "bv") (gt (len $vid) 2) -}}
+  {{- $idKey = "bvid" -}}
+  {{- $idVal = $vid -}}
+{{- end -}}
+
+{{- if and $idKey $idVal -}}
+  {{- $query := querify $idKey $idVal "page" $page "as_wide" $asWide "high_quality" $highQuality "danmaku" $danmaku "autoplay" $autoplay -}}
+  <div class="video-wrapper bilibili-wrapper">
+    <iframe
+      src="https://player.bilibili.com/player.html?{{ $query | safeURL }}"
+      title="Bilibili video {{ $vid }}"
+      loading="lazy"
+      allow="fullscreen"
+      allowfullscreen
+    ></iframe>
+  </div>
+{{- else -}}
+  {{- warnf "bilibili shortcode: invalid video id %q at %s" $vid .Position -}}
+  <div class="bilibili-error media-card-error">
+    <p>Bilibili video ID error: <code>{{ $vid }}</code> (P{{ $page }})</p>
+  </div>
+{{- end -}}

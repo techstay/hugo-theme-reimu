@@ -1,0 +1,13 @@
+{{- $title := .Get "title" | default "" -}}
+{{- $ign := printf "%v" (.Get "ign" | default "") -}}
+{{- $mc := printf "%v" (.Get "mc" | default "") -}}
+{{- $comment := .Get "comment" | default (.Get "summary") | default "" -}}
+{{- $url := .Get "url" | default "" -}}
+{{- $scores := slice -}}
+{{- if $ign -}}{{- $scores = $scores | append (printf "IGN %s/10" $ign) -}}{{- end -}}
+{{- if $mc -}}{{- $scores = $scores | append (printf "MC %s" $mc) -}}{{- end -}}
+<p>
+  {{- if $url -}}<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $title }}</a>{{- else -}}<strong>{{ $title }}</strong>{{- end -}}
+  {{- if gt (len $scores) 0 }} ({{ delimit $scores ", " }}){{- end -}}
+  {{- if $comment }} — {{ $comment }}{{- end -}}
+</p>

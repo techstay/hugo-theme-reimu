@@ -1,4 +1,5 @@
-{{- $friends := hugo.Data.friends -}}
+{{- $friends := (index hugo.Data "friends") -}}
+{{- if not (isset hugo.Data "friends") }}{{ $friends = hugo.Data.reimu_friends }}{{ end -}}
 {{- $style := .Get 0 | default "standard" -}}
 {{- if .Site.Params.friends.shuffle -}}
   {{- $friends = shuffle $friends -}}
@@ -8,7 +9,7 @@
   <div class="friend-item-wrap">
     <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
     <div class="friend-icon-wrap">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
+      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" loading="lazy" decoding="async" />
     </div>
     <div class="friend-info-wrap">
       <div class="friend-name-row">
@@ -25,7 +26,7 @@
   <div class="friend-item-wrap compact">
     <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
     <div class="friend-icon-wrap compact">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
+      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" loading="lazy" decoding="async" />
     </div>
     <div class="friend-info-wrap compact">
       <div class="friend-name compact">{{ .name }}</div>
@@ -38,7 +39,7 @@
   <div class="friend-item-wrap detailed">
     <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
     <div class="friend-icon-wrap detailed">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
+      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" loading="lazy" decoding="async" />
     </div>
     <div class="friend-info-wrap detailed">
       <div class="friend-name-row">

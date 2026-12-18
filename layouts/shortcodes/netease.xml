@@ -1,0 +1,22 @@
+{{- $id := "" -}}
+{{- $rawType := "2" -}}
+{{- if .IsNamedParams -}}
+  {{- $id = .Get "id" | default "" -}}
+  {{- if isset .Params "type" -}}{{- $rawType = printf "%v" (.Get "type") -}}{{- end -}}
+{{- else -}}
+  {{- if gt (len .Params) 0 -}}{{- $id = printf "%v" (.Get 0) -}}{{- end -}}
+  {{- if gt (len .Params) 1 -}}{{- $rawType = printf "%v" (.Get 1) -}}{{- end -}}
+{{- end -}}
+{{- $id = strings.TrimSpace (printf "%v" $id) -}}
+{{- $typeKey := lower (strings.TrimSpace $rawType) -}}
+{{- $routeMap := dict
+  "0" "playlist" "playlist" "playlist"
+  "1" "album" "album" "album"
+  "2" "song" "song" "song"
+  "3" "program" "program" "program"
+  "4" "djradio" "djradio" "djradio"
+-}}
+{{- $route := index $routeMap $typeKey | default "song" -}}
+{{- if $id -}}
+<p><a href="https://music.163.com/#/{{ $route }}?id={{ $id }}" target="_blank" rel="noopener noreferrer">NetEase Cloud Music #{{ $id }}</a></p>
+{{- end -}}

@@ -1,0 +1,19 @@
+{{- $raw := cond .IsNamedParams (.Get "url" | default (.Get "id") | default "") (.Get 0 | default "") | printf "%v" | strings.TrimSpace -}}
+{{- $type := cond .IsNamedParams (.Get "type" | default "") (.Get 1 | default "") | printf "%v" | strings.TrimSpace | lower -}}
+{{- $title := cond .IsNamedParams (.Get "title" | default "") "" -}}
+{{- $id := "" -}}
+{{- if findRE "^[0-9]+$" $raw -}}
+  {{- $id = $raw -}}
+{{- else -}}
+  {{- $m := findRE "themoviedb\\.org/(movie|tv)/([0-9]+)" $raw 1 -}}
+  {{- if gt (len $m) 0 -}}
+    {{- $matched := index $m 0 -}}
+    {{- if not $type -}}{{- $type = replaceRE ".*themoviedb\\.org/(movie|tv)/([0-9]+).*" "$1" $matched -}}{{- end -}}
+    {{- $id = replaceRE ".*themoviedb\\.org/(movie|tv)/([0-9]+).*" "$2" $matched -}}
+  {{- end -}}
+{{- end -}}
+{{- $type = $type | default "movie" -}}
+{{- $link := cond (ne $id "") (printf "https://www.themoviedb.org/%s/%s" $type $id) $raw -}}
+{{- if $link -}}
+<p><a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ $title | default (cond (ne $id "") (printf "TMDB %s #%s" $type $id) $link) }}</a></p>
+{{- end -}}

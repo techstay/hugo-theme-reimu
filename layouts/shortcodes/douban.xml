@@ -1,0 +1,32 @@
+{{- $raw := cond .IsNamedParams (.Get "url" | default (.Get "id") | default "") (.Get 0 | default "") | printf "%v" | strings.TrimSpace -}}
+{{- $type := cond .IsNamedParams (.Get "type" | default "") (.Get 1 | default "") | printf "%v" | strings.TrimSpace | lower -}}
+{{- $title := cond .IsNamedParams (.Get "title" | default "") "" -}}
+{{- $link := cond .IsNamedParams (.Get "link" | default "") "" | printf "%v" | strings.TrimSpace -}}
+{{- $id := "" -}}
+{{- if gt (len (findRE "^[0-9]+$" $raw)) 0 -}}
+  {{- $id = $raw -}}
+{{- else if $raw -}}
+  {{- $m := findRE "douban\\.com/subject/([0-9]+)" $raw 1 -}}
+  {{- if gt (len $m) 0 -}}
+    {{- $id = replaceRE ".*douban\\.com/subject/([0-9]+).*" "$1" (index $m 0) -}}
+  {{- end -}}
+  {{- if not $type -}}
+    {{- if strings.Contains $raw "book.douban.com" -}}
+      {{- $type = "book" -}}
+    {{- else if strings.Contains $raw "music.douban.com" -}}
+      {{- $type = "music" -}}
+    {{- else if strings.Contains $raw "movie.douban.com" -}}
+      {{- $type = "movie" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (not $link) (strings.HasPrefix $raw "http") -}}
+    {{- $link = $raw -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $link -}}
+  {{- $host := index (dict "movie" "movie.douban.com" "book" "book.douban.com" "music" "music.douban.com") ($type | default "movie") | default "movie.douban.com" -}}
+  {{- $link = cond (ne $id "") (printf "https://%s/subject/%s/" $host $id) $raw -}}
+{{- end -}}
+{{- if $link -}}
+<p><a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ $title | default (cond (ne $id "") (printf "Douban #%s" $id) $link) }}</a></p>
+{{- end -}}

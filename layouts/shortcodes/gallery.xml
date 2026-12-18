@@ -1,0 +1,12 @@
+{{- $content := .Inner | .Page.RenderString -}}
+{{- $imageUrls := slice -}}
+{{- range findRE `<img[^>]+src=["']([^"']+)["'][^>]*>` $content -}}
+  {{- $match := . | findRE `src=["']([^"']+)["']` -}}
+  {{- if $match -}}
+    {{- $url := index $match 0 | replaceRE `src=["'](.+)["']` "$1" -}}
+    {{- $imageUrls = $imageUrls | append $url -}}
+  {{- end -}}
+{{- end -}}
+{{- range $imageUrls -}}
+<p><img src="{{ . | absURL }}" alt="Gallery Image" /></p>
+{{- end -}}
