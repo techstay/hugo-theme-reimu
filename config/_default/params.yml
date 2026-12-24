@@ -697,6 +697,11 @@ live2d:
   model_id: 5
   model_textures_id: 1
   force_default_config: false # true to override previously cached localStorage modelId
+  theme_tips_path: "" # empty uses theme built-in assets/live2d/theme-tips.json; set false to disable or provide a custom path/URL
+  tips_path: "" # optional custom base tips JSON (mouseover, click, seasons, time, message); empty falls back to upstream default
+  first_open_site: true # show time/referrer greeting when entering the site
+  copy_content: true # show tip when copying page text
+  back_site: true # show tip when returning to the tab
 
 # Experimental
 live2d_widgets:

@@ -95,6 +95,24 @@ with sync_playwright() as pw:
     zoom.wait_for()
     assert zoom.count() == 1
 
+    import json
+    tips_files = list((Path(sys.argv[1]) / "live2d").glob("theme-tips.*.json"))
+    assert len(tips_files) == 1, f"Expected 1 fingerprinted theme-tips json, got {tips_files}"
+    tips_data = json.loads(tips_files[0].read_text(encoding="utf-8"))
+    all_selectors = [item["selector"] for group in ("mouseover", "click") for item in tips_data[group]]
+    invalid = page.evaluate(
+        """(selectors) => selectors.filter((sel) => {
+            try { document.querySelector(sel); return false; } catch { return true; }
+        })""",
+        all_selectors,
+    )
+    assert not invalid, f"Invalid CSS selectors in theme-tips.json: {invalid}"
+    matched_on_article = page.evaluate(
+        """(selectors) => selectors.filter((sel) => document.querySelector(sel) !== null)""",
+        all_selectors,
+    )
+    assert len(matched_on_article) >= 12, f"Expected >=12 matched selectors on article page, got {len(matched_on_article)}: {matched_on_article}"
+
     if len(sys.argv) > 2:
         ex_root = sys.argv[2]
 

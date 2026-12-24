@@ -771,12 +771,21 @@ service_worker:
 
 #### Live2D
 
-Disabled by default
+Disabled by default. Ships with Reimu-adapted UI trigger tips in `assets/live2d/theme-tips.json` (sites can override it via Hugo's asset overlay by placing their own `assets/live2d/theme-tips.json`, or by setting `theme_tips_path` / `tips_path`).
 
 ```yaml
 live2d:
   enable: false
   position: left # left | right
+  disable_on_mobile: true
+  model_id: 5 # Shizuku by default
+  model_textures_id: 1
+  force_default_config: false # true to override previously cached localStorage modelId
+  theme_tips_path: "" # empty uses theme built-in assets/live2d/theme-tips.json; set false to disable or provide a custom path/URL
+  tips_path: "" # optional custom full tips JSON (seasons, time, default messages, etc.)
+  first_open_site: true # show time/referrer greeting when entering the site
+  copy_content: true # show tip when copying page text
+  back_site: true # show tip when returning to the tab
 ```
 
 #### Live2D Widgets

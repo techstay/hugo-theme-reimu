@@ -777,12 +777,21 @@ service_worker:
 
 #### Live2D
 
-默认关闭
+默认关闭，内置适配 Reimu 主题界面交互的提示词配置 `assets/live2d/theme-tips.json`（站点可通过在博客目录创建同名文件 `assets/live2d/theme-tips.json` 覆盖，或通过 `theme_tips_path` / `tips_path` 指定自定义 JSON）。
 
 ```yaml
 live2d:
   enable: false
   position: left # left | right
+  disable_on_mobile: true
+  model_id: 5 # 默认 Shizuku
+  model_textures_id: 1
+  force_default_config: false # 为 true 时覆盖浏览器缓存的 localStorage modelId
+  theme_tips_path: "" # 留空使用主题内置 assets/live2d/theme-tips.json；设为 false 关闭，或填写自定义路径/URL
+  tips_path: "" # 可选，自定义完整 tips JSON（覆盖节日/时段/默认台词等）
+  first_open_site: true # 进站时显示时段/来源欢迎语
+  copy_content: true # 复制页面内容时弹出提示
+  back_site: true # 切回标签页时弹出欢迎提示
 ```
 
 #### Live2D Widgets

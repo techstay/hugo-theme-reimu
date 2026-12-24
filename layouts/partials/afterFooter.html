@@ -79,7 +79,29 @@
   {{- $live2dBase := index (partial "helpers/vendorCdn.html" (dict "item" $js.live2d.base "ctx" $site)) 0 -}}
   {{- $live2dJs := index (partial "helpers/vendorCdn.html" (dict "item" $js.live2d.js "ctx" $site)) 0 -}}
   {{- $live2dDisableMobile := $params.live2d.disable_on_mobile | default false -}}
-  {{- $live2dConfig := dict "themeTipsPath" "" -}}
+  {{- $themeTipsPath := "" -}}
+  {{- if ne $params.live2d.theme_tips_path false -}}
+    {{- with $params.live2d.theme_tips_path -}}
+      {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+        {{- $themeTipsPath = . -}}
+      {{- else -}}
+        {{- $themeTipsPath = . | relURL -}}
+      {{- end -}}
+    {{- else -}}
+      {{- with resources.Get "live2d/theme-tips.json" -}}
+        {{- $themeTipsRes := . | resources.Minify | resources.Fingerprint -}}
+        {{- $themeTipsPath = $themeTipsRes.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $live2dConfig := dict "themeTipsPath" $themeTipsPath -}}
+  {{- with $params.live2d.tips_path -}}
+    {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+      {{- $live2dConfig = merge $live2dConfig (dict "tipsPath" .) -}}
+    {{- else -}}
+      {{- $live2dConfig = merge $live2dConfig (dict "tipsPath" (. | relURL)) -}}
+    {{- end -}}
+  {{- end -}}
   {{- with $params.live2d.model_id -}}
     {{- $live2dConfig = merge $live2dConfig (dict "modelId" . "modelTexturesId" ($params.live2d.model_textures_id | default 1)) -}}
   {{- else -}}
@@ -89,6 +111,15 @@
   {{- end -}}
   {{- if $params.live2d.force_default_config -}}
     {{- $live2dConfig = merge $live2dConfig (dict "isForceUseDefaultConfig" true) -}}
+  {{- end -}}
+  {{- if $params.live2d.first_open_site -}}
+    {{- $live2dConfig = merge $live2dConfig (dict "firstOpenSite" true) -}}
+  {{- end -}}
+  {{- if $params.live2d.copy_content -}}
+    {{- $live2dConfig = merge $live2dConfig (dict "copyContent" true) -}}
+  {{- end -}}
+  {{- if $params.live2d.back_site -}}
+    {{- $live2dConfig = merge $live2dConfig (dict "backSite" true) -}}
   {{- end -}}
 <script>
   (function () {

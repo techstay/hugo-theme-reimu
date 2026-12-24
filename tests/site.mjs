@@ -76,6 +76,7 @@ try {
     "[params.adsense]", "enable = true", 'client = "ca-pub-1234567890123456"',
     "[params.waline]", "enable = true", 'serverURL = "https://comments.example.org"',
     "[params.material_theme]", "enable = true",
+    "[params.live2d]", "enable = true", "model_id = 5", "force_default_config = true",
   ].join("\n"));
   build("production");
   const prodHome = read("index.html");
@@ -87,6 +88,20 @@ try {
   assert.match(prodHome, /cloudflareinsights\.com\/beacon\.min\.js/);
   assert.match(prodHome, /subtitle_typing/);
   assert.doesNotMatch(prodHome, /typed\.umd\.js|pace-js|pangu\.min\.js|g\+:profile_link/);
+  const themeTipsMatch = prodHome.match(/"?themeTipsPath"?:"(\/demo\/live2d\/theme-tips\.[^"]+\.json)"/);
+  assert.ok(themeTipsMatch, "Expected fingerprinted themeTipsPath in Live2D init config");
+  assert.match(prodHome, /"?firstOpenSite"?:(?:true|!0)/);
+  assert.match(prodHome, /"?copyContent"?:(?:true|!0)/);
+  assert.match(prodHome, /"?backSite"?:(?:true|!0)/);
+  assert.match(prodHome, /"?modelId"?:5/);
+  const themeTips = JSON.parse(read(themeTipsMatch[1].slice("/demo/".length)));
+  assert.ok(Array.isArray(themeTips.mouseover) && themeTips.mouseover.length >= 30);
+  assert.ok(Array.isArray(themeTips.click) && themeTips.click.length >= 10);
+  const mouseoverSelectors = new Set(themeTips.mouseover.map((entry) => entry.selector));
+  assert.ok(mouseoverSelectors.has("#nav-search-btn"));
+  assert.ok(mouseoverSelectors.has("#nav-sun-btn"));
+  assert.ok(mouseoverSelectors.has(".code-copy"));
+  assert.ok(mouseoverSelectors.has(".sidebar-top, .sidebar-top *"));
   const article = read("posts/sample/index.html");
   assert.match(article, /waline-comment/);
   assert.match(article, /@waline\/emojis@[\d.]+\/weibo/);

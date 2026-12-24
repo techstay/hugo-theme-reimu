@@ -1,0 +1,867 @@
+{
+  "mouseover": [
+    {
+      "selector": "#live2d-toggle, #live2d-toggle *",
+      "text": [
+        "要把我重新召唤出来吗？",
+        "点一下我就会回来陪你哦～"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-hitokoto, #live2d-tool-hitokoto *",
+      "text": [
+        "猜猜我要说些什么？",
+        "要不要听一句随机一言呢～"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-switch-model, #live2d-tool-switch-model *",
+      "text": [
+        "你是不是不爱人家了呀，呜呜呜～",
+        "要切换其他看板娘看看吗？",
+        "人家这么可爱，真的要换人吗？"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-switch-texture, #live2d-tool-switch-texture *",
+      "text": [
+        "要看看我的其他衣服吗？",
+        "这次想让我换哪套造型呢？",
+        "变装时间到！"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-photo, #live2d-tool-photo *",
+      "text": [
+        "要给我拍照呀？一二三～茄子～",
+        "保持微笑就好啦，快按快门吧～",
+        "拍完记得把我保存好哦！"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-info, #live2d-tool-info *",
+      "text": [
+        "想知道关于这个插件的更多信息吗？",
+        "点这里可以查看 Live2D 插件的开源项目哦～"
+      ]
+    },
+    {
+      "selector": "#live2d-tool-quit, #live2d-tool-quit *",
+      "text": [
+        "到了要说再见的时候了吗？",
+        "呜呜 QAQ 暂时把我收起来吗……",
+        "别忘了随时还可以点侧边把我叫出来哦！"
+      ]
+    },
+    {
+      "selector": "a[href='/'], a[href='/'] *, a.main-nav-link-wrap[href='/zh-cn/'], a.main-nav-link-wrap[href='/zh-cn/'] *, a.sidebar-menu-link-dummy[href='/zh-cn/']",
+      "text": [
+        "点这里回到首页逛逛吧～",
+        "要回主页看看最新文章吗？",
+        "点击前往首页，迷路的时候点它准没错！"
+      ]
+    },
+    {
+      "selector": "a[href$='/about'], a[href$='/about'] *, a[href$='/about/'], a[href$='/about/'] *",
+      "text": [
+        "你想知道博主是谁吗？",
+        "这里藏着关于站点和博主的小秘密哦～",
+        "点进去看看「关于」页面吧！"
+      ]
+    },
+    {
+      "selector": "a[href$='/archives'], a[href$='/archives'] *, a[href$='/archives/'], a[href$='/archives/'] *",
+      "text": [
+        "想按时间线翻看所有文章吗？来归档看看吧～",
+        "所有的历史文章都按年份整理在这里啦！"
+      ]
+    },
+    {
+      "selector": "a[href$='/categories'], a[href$='/categories'] *, a[href$='/categories/'], a[href$='/categories/'] *",
+      "text": [
+        "文章都按主题分好类啦～",
+        "点击这里查看全部分类目录哦！"
+      ]
+    },
+    {
+      "selector": "a[href$='/tags'], a[href$='/tags'] *, a[href$='/tags/'], a[href$='/tags/'] *",
+      "text": [
+        "点击就可以浏览全站标签啦！",
+        "想按标签挑感兴趣的文章看吗？"
+      ]
+    },
+    {
+      "selector": "a[href$='/links'], a[href$='/links'] *, a[href$='/links/'], a[href$='/links/'] *, a[href$='/friend'], a[href$='/friend'] *, a[href$='/friend/'], a[href$='/friend/'] *",
+      "text": [
+        "要去友链页面串串门吗？",
+        "这里收藏了不少有趣的小伙伴的博客哦～"
+      ]
+    },
+    {
+      "selector": ".main-nav-link-wrap, .main-nav-link-wrap *, .sidebar-menu-link-wrap, .sidebar-menu-link-dummy",
+      "text": [
+        "快看看这个导航里有什么好东西吧～",
+        "点这里可以跳转到对应栏目哦！"
+      ]
+    },
+    {
+      "selector": "#nav-rss-link",
+      "text": [
+        "用 RSS 订阅的话，就不会错过新文章啦～",
+        "这是站点的 RSS 订阅源，欢迎放进阅读器！"
+      ]
+    },
+    {
+      "selector": "#nav-search-btn",
+      "text": [
+        "想找什么内容？点这里搜一下吧！",
+        "找不到想看的文章吗？试试站内搜索功能～"
+      ]
+    },
+    {
+      "selector": "#nav-sun-btn",
+      "text": [
+        "现在是明亮模式，点一下可以切换深色护眼模式哦～",
+        "觉得屏幕太亮的话，试试切到暗色主题吧！"
+      ]
+    },
+    {
+      "selector": "#nav-moon-btn",
+      "text": [
+        "现在是深色模式，再点一下就会跟随系统主题啦～",
+        "夜晚看文章，深色模式最舒服了呢！"
+      ]
+    },
+    {
+      "selector": "#nav-circle-half-stroke-btn",
+      "text": [
+        "当前主题正跟随系统自动切换，点一下可手动切到浅色模式～",
+        "昼夜随心变，试试点一下这个主题切换按钮吧！"
+      ]
+    },
+    {
+      "selector": "#select-selected, #select-selected *, #select-items li",
+      "text": [
+        "需要切换界面语言吗？",
+        "点这里可以切换到其他语言版本哦～"
+      ]
+    },
+    {
+      "selector": ".triangle-badge, .triangle-badge *",
+      "text": [
+        "发现了角落里的传送门！要去看看源码或主页吗？",
+        "点这个角标可以直达博主的外部主页哦～"
+      ]
+    },
+    {
+      "selector": "#logo, #logo *",
+      "text": [
+        "欢迎来到这个小站，随便逛逛吧～",
+        "喜欢这里的氛围吗？"
+      ]
+    },
+    {
+      "selector": "#subtitle-wrap, #subtitle-wrap *",
+      "text": [
+        "这句副标题挺有感觉的吧～",
+        "有没有注意到副标题在悄悄变化呢？"
+      ]
+    },
+    {
+      "selector": "#reimu-search-input input",
+      "text": [
+        "输入关键词，我帮你把相关文章翻出来！",
+        "想搜点什么呢？支持模糊匹配哦～"
+      ]
+    },
+    {
+      "selector": ".popup-btn-close",
+      "text": [
+        "搜索完了吗？点这里或者按 Esc 就能关掉啦～"
+      ]
+    },
+    {
+      "selector": ".reimu-hit-item-link",
+      "text": [
+        "找到一篇 <span>{text}</span>，要打开看看吗？",
+        "这篇 <span>{text}</span> 是你要找的内容吗？"
+      ]
+    },
+    {
+      "selector": ".reimu-pagination .page-number",
+      "text": [
+        "还有更多搜索结果，翻页看看吧～"
+      ]
+    },
+    {
+      "selector": ".sidebar-author img",
+      "text": [
+        "这就是博主的头像啦，好看吗？",
+        "别一直盯着头像看，会害羞的啦 (*´∇｀*)"
+      ]
+    },
+    {
+      "selector": ".sidebar-author-name, .sidebar-description",
+      "text": [
+        "记住这个名字，常来玩呀～",
+        "这里是博主的个人名片区！"
+      ]
+    },
+    {
+      "selector": ".sidebar-state-article, .sidebar-state-article *",
+      "text": [
+        "这里记录着全站已经发布的文章总数～",
+        "每一篇都是慢慢攒下来的心血呢！"
+      ]
+    },
+    {
+      "selector": ".sidebar-state-category, .sidebar-state-category *",
+      "text": [
+        "点这里可以一口气看完所有分类哦～",
+        "去分类页看看博主平时都写些什么吧！"
+      ]
+    },
+    {
+      "selector": ".sidebar-state-tag, .sidebar-state-tag *",
+      "text": [
+        "点这里打开全部标签页！",
+        "顺着标签找同好话题超方便的～"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-github, .sidebar-social-icon.icon-github *",
+      "text": [
+        "要去 GitHub 看看博主的开源仓库吗？",
+        "GitHub 传送门！顺手点个 Star 也不错哦～"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-bilibili, .sidebar-social-icon.icon-bilibili *",
+      "text": [
+        "哔哩哔哩 (゜-゜)つロ 干杯～",
+        "要去 B 站看看博主的动态和收藏吗？"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-terminal, .sidebar-social-icon.icon-terminal *, .sidebar-social-icon.icon-code, .sidebar-social-icon.icon-code *",
+      "text": [
+        "这里是博主的另一个技术阵地哦～",
+        "想看硬核一点的技术笔记？点这里就对了！"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-email, .sidebar-social-icon.icon-email *, a[href^='mailto:']",
+      "text": [
+        "有悄悄话或者合作想聊？发封邮件吧～",
+        "点击就可以给博主写邮件哦！"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-twitter, .sidebar-social-icon.icon-twitter *, .sidebar-social-icon.icon-x, .sidebar-social-icon.icon-x *",
+      "text": [
+        "要去看看博主的动态碎碎念吗？"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-zhihu, .sidebar-social-icon.icon-zhihu *",
+      "text": [
+        "要去知乎围观博主的回答吗？"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon.icon-weibo, .sidebar-social-icon.icon-weibo *",
+      "text": [
+        "去微博看看最近发生了什么新鲜事吧～"
+      ]
+    },
+    {
+      "selector": ".sidebar-social-icon, .sidebar-social-icon *",
+      "text": [
+        "这里是博主的常驻社交地址哦～",
+        "点这里就能找到博主的其他主页！"
+      ]
+    },
+    {
+      "selector": ".sidebar-toc-btn",
+      "text": [
+        "点这里切回文章目录，快速定位章节～",
+        "长文必备！切换到目录视图看看结构吧。"
+      ]
+    },
+    {
+      "selector": ".sidebar-common-btn",
+      "text": [
+        "点这里切回站点概览和导航菜单～",
+        "想看博主名片和菜单？点这个切换按钮就好！"
+      ]
+    },
+    {
+      "selector": ".sidebar-toc-wrapper a",
+      "text": [
+        "要直接跳到 <span>{text}</span> 这一节吗？",
+        "点击快速定位到 <span>{text}</span> ～"
+      ]
+    },
+    {
+      "selector": ".widget-tab-btn",
+      "text": [
+        "点一下可以切换不同的侧边栏小组件哦～"
+      ]
+    },
+    {
+      "selector": ".widget.tagcloud a, .widget-tag-chip .widget-tag-name, .tag-list .tag-link, .archives-tag-list-link, .article-tag-list-link",
+      "text": [
+        "要去看看 <span>{text}</span> 标签下的文章吗？",
+        "点它可以翻出所有带 <span>{text}</span> 标签的内容哦！"
+      ]
+    },
+    {
+      "selector": ".widget-tag-chip, .widget-tag-chip .widget-tag-count",
+      "text": [
+        "点击这个标签胶囊，查看相关文章列表～"
+      ]
+    },
+    {
+      "selector": ".category-list-link .widget-item-text, .archives-category-list-link, .article-category-link, .post-categories-cover h2",
+      "text": [
+        "要去 <span>{text}</span> 分类里逛逛吗？",
+        "点这里可以浏览 <span>{text}</span> 分类下的全部文章哦！"
+      ]
+    },
+    {
+      "selector": ".category-list-link",
+      "text": [
+        "点击进入这个分类看看吧～"
+      ]
+    },
+    {
+      "selector": ".widget-recent-list a, .sidebar-widget .widget ul li a",
+      "text": [
+        "刚出炉的新文章 <span>{text}</span>，要看看吗？",
+        "要读读 <span>{text}</span> 这一篇吗？"
+      ]
+    },
+    {
+      "selector": ".widget-link, .widget-tab-more",
+      "text": [
+        "点这里展开查看全部列表哦～"
+      ]
+    },
+    {
+      "selector": ".home-categories-arrow.prev",
+      "text": [
+        "往左转一个分类卡片看看～",
+        "点这里切到上一个分类！"
+      ]
+    },
+    {
+      "selector": ".home-categories-arrow.next",
+      "text": [
+        "往右转一个分类卡片看看～",
+        "点这里切到下一个分类！"
+      ]
+    },
+    {
+      "selector": ".home-categories-dots button",
+      "text": [
+        "点这个小圆点可以直接转到对应分类卡片哦～"
+      ]
+    },
+    {
+      "selector": ".post-categories-wrap, .post-categories-wrap *",
+      "text": [
+        "点开这张分类卡片，看看里面收录了哪些文章吧～"
+      ]
+    },
+    {
+      "selector": ".post-sticky",
+      "text": [
+        "这篇可是博主精心置顶的推荐文章哦！",
+        "置顶好文，强烈建议点进去看看～"
+      ]
+    },
+    {
+      "selector": ".post-title, .archive-article-title",
+      "text": [
+        "要看看 <span>{text}</span> 这篇文章吗？",
+        "点开 <span>{text}</span> 读读看吧～"
+      ]
+    },
+    {
+      "selector": ".post-wrap .post-cover img, .post-wrap .post-link, .post-wrap .post-article",
+      "text": [
+        "对这篇文章感兴趣吗？点开卡片就能阅读全文啦～",
+        "封面很好看吧，点进去看看正文写了什么！"
+      ]
+    },
+    {
+      "selector": "#page-nav a.extend.prev",
+      "text": [
+        "点这里返回上一页哦！",
+        "要往前翻一页看看吗？"
+      ]
+    },
+    {
+      "selector": "#page-nav a.extend.next",
+      "text": [
+        "去下一页继续逛逛吧～",
+        "后面还有更多文章，点这里翻页！"
+      ]
+    },
+    {
+      "selector": "#page-nav a.page-number",
+      "text": [
+        "要直接跳到第 <span>{text}</span> 页吗？"
+      ]
+    },
+    {
+      "selector": ".article-date-link.icon-calendar, .article-date-link.icon-calendar *",
+      "text": [
+        "这是这篇文章最初发布的时间哦～"
+      ]
+    },
+    {
+      "selector": ".article-date-link.icon-calendar-plus, .article-date-link.icon-calendar-plus *",
+      "text": [
+        "博主后来还补充修订过这篇内容呢！"
+      ]
+    },
+    {
+      "selector": ".article-date-link.icon-pencil",
+      "text": [
+        "这里是全文的字数统计，准备好了吗～"
+      ]
+    },
+    {
+      "selector": ".article-date-link.icon-clock",
+      "text": [
+        "泡杯茶慢慢读，大概需要这么多时间哦～"
+      ]
+    },
+    {
+      "selector": "#outdate-blockquote, #outdate-blockquote *",
+      "text": [
+        "这篇文章写得比较早啦，部分信息可能需要留意时效性哦！"
+      ]
+    },
+    {
+      "selector": ".code-copy",
+      "text": [
+        "点一下就能一键复制整段代码哟！",
+        "需要这段代码吗？直接点复制就好啦～"
+      ]
+    },
+    {
+      "selector": ".code-expand",
+      "text": [
+        "代码太长了？点这里可以折叠或展开哦！",
+        "收放自如的代码块开关～"
+      ]
+    },
+    {
+      "selector": ".code-lang",
+      "text": [
+        "这段代码用的是 <span>{text}</span> 语言呢！"
+      ]
+    },
+    {
+      "selector": ".article-entry a.header-anchor",
+      "text": [
+        "点击可以定位或分享这个小节的锚点链接哦～"
+      ]
+    },
+    {
+      "selector": ".article-gallery-item img, .gallery-wall img",
+      "text": [
+        "点击图片可以弹出灯箱放大细看哦！",
+        "看不清细节的话，点一下就能全屏看大图～"
+      ]
+    },
+    {
+      "selector": ".spoiler, .spoiler *",
+      "text": [
+        "嘘……这里藏着防剧透黑幕，确定要划开看吗？",
+        "前方高能或剧透预警，鼠标移上去就能揭晓！"
+      ]
+    },
+    {
+      "selector": ".details.custom-block summary",
+      "text": [
+        "点这里展开折叠内容，看看里面藏了什么～"
+      ]
+    },
+    {
+      "selector": ".roll-button",
+      "text": [
+        "要不要点一下转盘，试试今天的随机手气？",
+        "标签轮盘！点它抽一个随机彩蛋吧～"
+      ]
+    },
+    {
+      "selector": ".tabs .nav-tabs li.tab a",
+      "text": [
+        "点这里切换不同的选项卡内容哦～"
+      ]
+    },
+    {
+      "selector": ".reimu-music-cover, .reimu-music-cover *",
+      "text": [
+        "点一下封面就可以播放或暂停这首歌哦～",
+        "配着音乐读文章，氛围感瞬间拉满！"
+      ]
+    },
+    {
+      "selector": ".reimu-music-progress",
+      "text": [
+        "点击进度条可以直接跳到喜欢的段落听哦～"
+      ]
+    },
+    {
+      "selector": ".reimu-music-ext, .reimu-music-ext *",
+      "text": [
+        "点这里可以跳到原平台收听完整版哦～"
+      ]
+    },
+    {
+      "selector": ".mermaid button",
+      "text": [
+        "图表太小看不清？可以用这几个按钮缩放和重置视角哦！"
+      ]
+    },
+    {
+      "selector": "#heatmap .tile",
+      "text": [
+        "这个小方块记录着那一天的码字足迹哦～"
+      ]
+    },
+    {
+      "selector": "#heatmap .year-option",
+      "text": [
+        "点这里可以切换查看不同年份的发文热力图！"
+      ]
+    },
+    {
+      "selector": ".gamescore-card, .gamescore-card *",
+      "text": [
+        "来看看这款游戏的综合评分卡片吧～",
+        "媒体评分仅供参考，好玩才最重要！"
+      ]
+    },
+    {
+      "selector": ".douban-card, .douban-card *, .bgm-card, .bgm-card *, .tmdb-card, .tmdb-card *",
+      "text": [
+        "这是一张作品信息卡片，点开可以去条目页看详情哦～",
+        "安利时间到！要不要顺手加入收藏夹？"
+      ]
+    },
+    {
+      "selector": ".steam-card, .steam-card *",
+      "text": [
+        "Steam 商店传送门！小心钱包君要扛不住啦～",
+        "要看看这款游戏在 Steam 上的详情吗？"
+      ]
+    },
+    {
+      "selector": ".post-link-card, .post-link-card *",
+      "text": [
+        "这里有一张推荐阅读卡片，点开去看看吧～"
+      ]
+    },
+    {
+      "selector": ".friend-item-wrap .friend-name",
+      "text": [
+        "要去拜访 <span>{text}</span> 的小站吗？",
+        "点开就能传送到 <span>{text}</span> 那里串门啦！"
+      ]
+    },
+    {
+      "selector": ".friend-item-wrap, .friend-item-wrap *",
+      "text": [
+        "发现一位宝藏友链！点开去串个门吧～"
+      ]
+    },
+    {
+      "selector": ".article-copyright, .article-copyright *",
+      "text": [
+        "转载文章时要记得遵守版权协议并注明出处哦～",
+        "尊重原创，规范转载从你我做起！"
+      ]
+    },
+    {
+      "selector": ".sponsor-button, .sponsor-button *",
+      "text": [
+        "觉得写得不错的话，要不要请博主喝杯咖啡呀～",
+        "点这里可以展开赞赏二维码哦，谢谢支持！"
+      ]
+    },
+    {
+      "selector": ".sponsor-qr img",
+      "text": [
+        "扫一扫就能投喂成功啦，超感谢你的！"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-weibo",
+      "text": [
+        "要把这篇文章分享到微博吗？"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-twitter",
+      "text": [
+        "发条推文分享给更多人看看吧～"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-qq",
+      "text": [
+        "一键分享给 QQ 好友一起讨论吧！"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-weixin",
+      "text": [
+        "点一下会生成精美的微信分享海报卡片哦～",
+        "微信扫码或保存分享卡片超方便的！"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-facebook, .share-icon.icon-bluesky, .share-icon.icon-linkedin, .share-icon.icon-reddit, .share-icon",
+      "text": [
+        "好文章值得分享，点这里转发出去吧～"
+      ]
+    },
+    {
+      "selector": ".article-comment-link, .article-comment-link *",
+      "text": [
+        "点这里直达评论区，留下你的想法吧！"
+      ]
+    },
+    {
+      "selector": ".article-visitor-link, .article-visitor-link *",
+      "text": [
+        "这里记录着这篇文章已经被读过多少次啦～"
+      ]
+    },
+    {
+      "selector": ".article-nav-link-wrap.left .article-nav-title",
+      "text": [
+        "要接着看上一篇 <span>{text}</span> 吗？"
+      ]
+    },
+    {
+      "selector": ".article-nav-link-wrap.left, .article-nav-link-wrap.left *",
+      "text": [
+        "点这里可以翻到较新的一篇文章哦！",
+        "来看看上一篇文章吧～"
+      ]
+    },
+    {
+      "selector": ".article-nav-link-wrap.right .article-nav-title",
+      "text": [
+        "要接着看下一篇 <span>{text}</span> 吗？"
+      ]
+    },
+    {
+      "selector": ".article-nav-link-wrap.right, .article-nav-link-wrap.right *",
+      "text": [
+        "点这里可以翻到更早的一篇文章哦！",
+        "来看看下一篇文章吧～"
+      ]
+    },
+    {
+      "selector": ".comment-selector .selector-item, .comment-selector .selector-item *",
+      "text": [
+        "这里可以切换不同的评论系统哦～"
+      ]
+    },
+    {
+      "selector": ".wl-editor, .tk-input textarea",
+      "text": [
+        "想说点什么呢？快来评论区聊聊吧！",
+        "觉得文章不错或者有不同看法？欢迎留言交流～",
+        "支持 Markdown 语法哦，尽情写下你的想法吧！"
+      ]
+    },
+    {
+      "selector": "#wl-nick, .wl-header input[name='nick']",
+      "text": [
+        "先报上大名吧，方便大家认识你～"
+      ]
+    },
+    {
+      "selector": "#wl-mail, .wl-header input[name='mail']",
+      "text": [
+        "填上邮箱的话，收到回复时就能第一时间收到提醒哦！"
+      ]
+    },
+    {
+      "selector": "#wl-link, .wl-header input[name='link']",
+      "text": [
+        "有自己的博客或主页吗？填在这里大家就能去串门啦～"
+      ]
+    },
+    {
+      "selector": ".wl-action, .wl-action *",
+      "text": [
+        "可以插入表情、配图或预览 Markdown 排版哦～"
+      ]
+    },
+    {
+      "selector": ".wl-btn.primary, .tk-submit",
+      "text": [
+        "写好啦？点一下就可以发送评论哦～",
+        "要提交了吗，请友善发言并耐心等待回复呀！"
+      ]
+    },
+    {
+      "selector": ".wl-like, .wl-like *",
+      "text": [
+        "这条评论说得真好，给它点个赞吧！"
+      ]
+    },
+    {
+      "selector": ".wl-reply, .wl-reply *",
+      "text": [
+        "想回复这位小伙伴吗？点这里就能直接对话啦～"
+      ]
+    },
+    {
+      "selector": ".wl-card, .wl-content, .tk-comment",
+      "text": [
+        "快看看大家都在评论区聊些什么吧～",
+        "有共鸣的话，不妨也回复一句呀！"
+      ]
+    },
+    {
+      "selector": ".sidebar-top, .sidebar-top *",
+      "text": [
+        "点这枚太极就可以一键飞回页面顶部啦！",
+        "嗖的一下回到最开头～",
+        "逛累了吗？点它马上回顶部！"
+      ]
+    },
+    {
+      "selector": "#vercount_container_site_pv, #vercount_container_site_pv *, #vercount_container_site_uv, #vercount_container_site_uv *",
+      "text": [
+        "这里记录着小站累计迎接过多少位访客呢～"
+      ]
+    },
+    {
+      "selector": ".footer-beian a",
+      "text": [
+        "我也是有正经户口的小站哦～"
+      ]
+    },
+    {
+      "selector": "#footer a[href*='gohugo.io']",
+      "text": [
+        "这个博客是由超快的 Hugo 静态引擎驱动的！"
+      ]
+    },
+    {
+      "selector": "#footer a[href*='hugo-theme-reimu']",
+      "text": [
+        "正在使用的是 Reimu 主题，好看吧～"
+      ]
+    },
+    {
+      "selector": ".article-entry p > a[href^='http'], .article-entry li > a[href^='http'], .article-entry blockquote > a[href^='http']",
+      "text": [
+        "要去外部页面 <span>{text}</span> 看看吗？",
+        "点这里前往 <span>{text}</span> 逛逛吧～"
+      ]
+    }
+  ],
+  "click": [
+    {
+      "selector": ".dark-mode-btn",
+      "text": [
+        "叮！界面配色已经切换好啦～",
+        "换个明暗风格，眼睛舒服多了吧！"
+      ]
+    },
+    {
+      "selector": "#nav-search-btn",
+      "text": [
+        "搜索面板打开啦，快输入关键词试试吧！"
+      ]
+    },
+    {
+      "selector": ".sidebar-author img",
+      "text": [
+        "哎呀，别一直戳头像啦！",
+        "戳头像也不会掉金币的哦～"
+      ]
+    },
+    {
+      "selector": ".sidebar-toc-btn",
+      "text": [
+        "已经切到文章目录视图啦！"
+      ]
+    },
+    {
+      "selector": ".sidebar-common-btn",
+      "text": [
+        "切回站点概览面板啦～"
+      ]
+    },
+    {
+      "selector": ".code-copy",
+      "text": [
+        "代码已经帮你复制到剪贴板啦，快去粘贴吧！",
+        "复制成功！记得检查一下缩进和参数哦～"
+      ]
+    },
+    {
+      "selector": ".code-expand",
+      "text": [
+        "代码块已经切换展开状态啦～"
+      ]
+    },
+    {
+      "selector": ".roll-button",
+      "text": [
+        "叮咚～看看这次抽中了什么神奇标签！"
+      ]
+    },
+    {
+      "selector": ".reimu-music-cover, .reimu-music-cover *",
+      "text": [
+        "音乐开关触发！好好享受这首曲子吧～"
+      ]
+    },
+    {
+      "selector": ".sponsor-button, .sponsor-button *",
+      "text": [
+        "哇，老板大气！谢谢支持～"
+      ]
+    },
+    {
+      "selector": ".share-icon.icon-weixin",
+      "text": [
+        "正在为你生成微信分享海报卡片，稍等一下下哦～"
+      ]
+    },
+    {
+      "selector": ".sidebar-top, .sidebar-top *",
+      "text": [
+        "起飞！回到页面顶部啦～"
+      ]
+    },
+    {
+      "selector": ".wl-editor, .tk-input textarea",
+      "text": [
+        "要吐槽或者补充些什么呢？",
+        "一定要认真填写哦～",
+        "有什么想和博主聊的吗？"
+      ]
+    },
+    {
+      "selector": ".wl-btn.primary, .tk-submit",
+      "text": [
+        "评论发送中～感谢你的留言！"
+      ]
+    }
+  ]
+}
