@@ -220,6 +220,45 @@ try {
   assert.match(rssOnly, /https:\/\/book\.douban\.com\/subject\/1007305\//);
   assert.match(rssOnly, /https:\/\/music\.douban\.com\/subject\/2008406\//);
   assert.doesNotMatch(rssOnly, /movie\.douban\.com/);
+
+  // TOC auto-hide threshold & front matter precedence regression tests
+  const tocDir = join(cwd, "toc-test");
+  mkdirSync(join(tocDir, "content/posts"), { recursive: true });
+  writeFileSync(join(tocDir, "go.mod"), readFileSync(join(cwd, "go.mod"), "utf8"));
+  const writeTocPost = (name, frontMatter, body) =>
+    writeFileSync(join(tocDir, "content/posts", name), `---\n${frontMatter}\n---\n${body}\n`);
+  const longBody = "## Heading\n\n" + Array(420).fill("word").join(" ");
+  const shortBody = "## Heading\n\nShort note with a heading.";
+  writeTocPost("short-default.md", "title: Short Default", shortBody);
+  writeTocPost("short-force-on.md", "title: Short Force On\ntoc: true", shortBody);
+  writeTocPost("long-default.md", "title: Long Default", longBody);
+  writeTocPost("long-force-off.md", "title: Long Force Off\ntoc: false", longBody);
+  const buildToc = (extraToml) => {
+    writeFileSync(join(tocDir, "hugo.toml"), config + extraToml);
+    execFileSync("hugo", ["--minify", "--panicOnWarning", "--destination", join(cwd, "toc-out")], {
+      cwd: tocDir,
+      stdio: "inherit",
+      env: { ...process.env, HUGO_DEPLOY_ENV: "production" },
+    });
+  };
+  const readToc = (name) => readFileSync(join(cwd, "toc-out/posts", name, "index.html"), "utf8");
+
+  // Default theme config: enable = true, min_word_count = 400
+  buildToc("");
+  assert.doesNotMatch(readToc("short-default"), /id="?TableOfContents"?/);
+  assert.match(readToc("short-force-on"), /id="?TableOfContents"?/);
+  assert.match(readToc("long-default"), /id="?TableOfContents"?/);
+  assert.doesNotMatch(readToc("long-force-off"), /id="?TableOfContents"?/);
+
+  // Explicit min_word_count = 0 disables threshold
+  buildToc("[params.toc]\nenable = true\nmin_word_count = 0\n");
+  assert.match(readToc("short-default"), /id="?TableOfContents"?/);
+  assert.doesNotMatch(readToc("long-force-off"), /id="?TableOfContents"?/);
+
+  // Legacy boolean format: toc = false
+  buildToc("[params]\ntoc = false\n");
+  assert.doesNotMatch(readToc("long-default"), /id="?TableOfContents"?/);
+  assert.match(readToc("short-force-on"), /id="?TableOfContents"?/);
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

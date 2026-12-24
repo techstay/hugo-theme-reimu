@@ -295,13 +295,15 @@ sidebar: left # left | right | false
 
 #### TOC
 
-默认开启，可在 `params.yml` 中修改
+默认开启，并支持按文章字数自动隐藏短文目录，可在 `params.yml` 中修改（同时兼容旧版布尔写法 `toc: true | false`）：
 
 ```yaml
-toc: true # true | false
+toc:
+  enable: true
+  min_word_count: 400 # 字数低于该阈值时自动隐藏 TOC（设为 0 关闭阈值限制）
 ```
 
-此外，也可以通过文章的 front matter 控制，其优先级高于全局配置
+此外，也可以通过文章的 front matter 控制，其优先级高于全局配置与字数阈值
 
 ```yaml
 ---

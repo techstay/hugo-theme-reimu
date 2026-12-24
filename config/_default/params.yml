@@ -88,7 +88,10 @@ cover: # https://example.com / false / rgb(255,117,117)
 
 # Control the display of the post toc
 # Its priority is lower than the toc in the Front-matter
-toc: true
+# Also supports legacy boolean format: toc: true | false
+toc:
+  enable: true
+  min_word_count: 400 # Hide TOC when post WordCount is below this threshold (0 disables threshold)
 
 # Open Graph
 open_graph:

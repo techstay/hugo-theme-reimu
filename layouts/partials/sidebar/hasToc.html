@@ -1,4 +1,22 @@
+{{- $tocConfig := .Site.Params.toc -}}
+{{- $enabled := true -}}
+{{- $minWordCount := 0 -}}
+{{- if reflect.IsMap $tocConfig -}}
+  {{- if isset $tocConfig "enable" -}}
+    {{- $enabled = ne $tocConfig.enable false -}}
+  {{- end -}}
+  {{- with $tocConfig.min_word_count -}}
+    {{- $minWordCount = int . -}}
+  {{- end -}}
+{{- else if eq $tocConfig false -}}
+  {{- $enabled = false -}}
+{{- end -}}
+{{- $pageTocAllowed := false -}}
+{{- if eq .Params.toc true -}}
+  {{- $pageTocAllowed = true -}}
+{{- else if ne .Params.toc false -}}
+  {{- $pageTocAllowed = and $enabled (or (le $minWordCount 0) (ge .WordCount $minWordCount)) -}}
+{{- end -}}
 {{- return (and (in .Site.Params.mainSections .Type)
-    (ne .Params.toc false)
-    (or (eq .Params.toc true) (ne .Site.Params.toc false))
+    $pageTocAllowed
     (strings.Contains .TableOfContents "<a ")) -}}

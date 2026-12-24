@@ -291,13 +291,15 @@ sidebar: left # left | right | false
 
 #### TOC
 
-Default enabled. You can modify it in `params.yml`.
+Enabled by default, with automatic hiding for short posts based on word count. You can modify it in `params.yml` (legacy boolean format `toc: true | false` is also supported):
 
 ```yaml
-toc: true # true | false
+toc:
+  enable: true
+  min_word_count: 400 # Hide TOC when post WordCount is below this threshold (0 disables threshold)
 ```
 
-Additionally, you can control it through the article's front matter, which takes precedence over the global configuration.
+Additionally, you can control it through the article's front matter, which takes precedence over the global configuration and word-count threshold.
 
 ```yaml
 ---
