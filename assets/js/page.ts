@@ -23,11 +23,11 @@ const scrollIntoViewAndWait = (element: HTMLElement) => {
       document.addEventListener("scrollend", finish, { once: true });
       element.scrollIntoView({
         behavior: "smooth",
-        block: "center",
-        inline: "center",
+        block: "start",
+        inline: "nearest",
       });
     } else {
-      element.scrollIntoView({ block: "center", inline: "center" });
+      element.scrollIntoView({ block: "start", inline: "nearest" });
       resolve();
     }
   });
@@ -54,7 +54,8 @@ const scrollToHashTarget = (hash = window.location.hash) => {
 
   target.scrollIntoView({
     behavior: reduceMotion ? "auto" : "smooth",
-    block: "center",
+    block: "start",
+    inline: "nearest",
   });
 };
 
@@ -518,7 +519,13 @@ function tocInit() {
     );
     if (!target) return;
     activeLock = index;
+    activateNavByIndex(index);
     scrollIntoViewAndWait(target).then(() => {
+      // Lazy-loaded images above the target may shift layout while scrolling.
+      const marginTop = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      if (Math.abs(target.getBoundingClientRect().top - marginTop) > 16) {
+        target.scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
+      }
       activateNavByIndex(index);
       activeLock = null;
     });
