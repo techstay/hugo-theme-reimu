@@ -75,7 +75,7 @@ try {
     "[params.mermaid]", "zoom = true",
     "[params.adsense]", "enable = true", 'client = "ca-pub-1234567890123456"',
     "[params.waline]", "enable = true", 'serverURL = "https://comments.example.org"',
-    "[params.material_theme]", "enable = true",
+    "[params.material_theme]", "enable = true", 'scheme = "vibrant"', "contrast = 0.25",
     "[params.live2d]", "enable = true", "model_id = 5", "force_default_config = true",
   ].join("\n"));
   build("production");
@@ -125,6 +125,8 @@ try {
   assert.equal(urls?.length, 3);
   for (const url of urls) assert.ok(read(url.slice("/demo/".length)).length);
   assert.match(article, /material-color-utilities/);
+  assert.match(article, /scheme:\s*"vibrant"/);
+  assert.match(article, /contrast:\s*0?\.25/);
   assert.match(article, /@view-transition/);
   assert.match(article, /BY-NC-ND/);
   assert.doesNotMatch(article, /data-pjax|gitalk|aplayer|Valine\.min/);

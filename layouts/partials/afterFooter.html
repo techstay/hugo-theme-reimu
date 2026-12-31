@@ -5,10 +5,14 @@
 
 {{- if $params.material_theme.enable -}}
   {{- $colors := $js.material_colors -}}
+  {{- $scheme := default "tonal_spot" $params.material_theme.scheme -}}
+  {{- $contrast := default 0 $params.material_theme.contrast -}}
   <script>
     window.reimuColors = {
       src: {{ index (partial "helpers/vendorCdn.html" (dict "item" $colors "ctx" $site)) 0 }},
-      integrity: {{ $colors.integrity }}
+      integrity: {{ $colors.integrity }},
+      scheme: {{ $scheme }},
+      contrast: {{ $contrast }}
     };
   </script>
 {{- end -}}

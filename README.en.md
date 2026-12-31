@@ -1204,6 +1204,11 @@ Disabled by default. When enabled, it dynamically generates theme colors based o
 ```yml
 material_theme:
   enable: false # true | false
+  # HCT dynamic color scheme variant (all 9 Material 3 schemes):
+  # tonal_spot (default) | vibrant | expressive | fidelity | content | neutral | monochrome | rainbow | fruit_salad
+  scheme: tonal_spot
+  # Contrast level in [-1.0, 1.0]: 0.0 (standard), 0.5 (medium), 1.0 (high)
+  contrast: 0.0
 ```
 
 > Note: When this feature is enabled, the `crossorigin="anonymous"` attribute will be added to the `img` element of the banner to fetch the dominant color of the image. Please ensure your image server supports cross-origin access or use a third-party image proxy.

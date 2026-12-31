@@ -80,6 +80,8 @@ social:
 #
 # material_theme:
 #   enable: true
+#   scheme: vibrant # tonal_spot | vibrant | expressive | fidelity | content | neutral | monochrome | rainbow | fruit_salad
+#   contrast: 0.0 # [-1.0, 1.0]
 #
 # google_analytics: "G-XXXXXXXXXX"
 # clarity: "YOUR_CLARITY_ID"

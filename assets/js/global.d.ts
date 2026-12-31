@@ -61,7 +61,14 @@ declare global {
   var walineInstance: any;
   var qrcode: any;
   var snapdom: any;
-  var reimuColors: { src: string; integrity: string } | undefined;
+  var reimuColors:
+    | {
+        src: string;
+        integrity: string;
+        scheme?: string;
+        contrast?: number;
+      }
+    | undefined;
   var bannerElement: HTMLImageElement | undefined;
   var generateSchemeHandler: (() => Promise<void>) | undefined;
   var throttle: (

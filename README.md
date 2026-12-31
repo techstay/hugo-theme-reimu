@@ -1219,6 +1219,11 @@ Tab content
 ```yml
 material_theme:
   enable: false # true | false
+  # HCT 动态配色风格，支持 9 种 Material 3 变体：
+  # tonal_spot (默认) | vibrant | expressive | fidelity | content | neutral | monochrome | rainbow | fruit_salad
+  scheme: tonal_spot
+  # 对比度等级，范围 [-1.0, 1.0]，默认 0.0（0.5 中等对比度，1.0 高对比度）
+  contrast: 0.0
 ```
 
 > 注意：当开启该功能时，会在 banner 的 img 元素上添加 `crossorigin="anonymous"` 属性，以获取图片的主色调，所以请确保你的图片服务器支持跨域访问，或使用第三方图片代理。

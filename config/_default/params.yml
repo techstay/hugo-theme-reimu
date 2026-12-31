@@ -722,6 +722,11 @@ material_theme:
   # notice: when you enable this feature, all the covers will be automatically added "crossorigin" attribute to support the dynamic color scheme
   # so make sure your custom covers will not be blocked by the browser's CORS policy
   enable: false # enable material_theme to generate dynamic color schemes based on the banner image
+  # Material Color Utilities (HCT) scheme variant:
+  #   tonal_spot (default) | vibrant | expressive | fidelity | content | neutral | monochrome | rainbow | fruit_salad
+  scheme: tonal_spot
+  # Contrast level in [-1.0, 1.0]: 0.0 (standard), 0.5 (medium), 1.0 (high)
+  contrast: 0.0
 
 internal_theme:
   light:
